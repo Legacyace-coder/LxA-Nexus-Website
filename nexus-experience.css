@@ -638,7 +638,6 @@ body.nexus-has-global-scene {
   background: transparent !important;
   isolation: isolate;
 }
-body.nexus-has-global-scene > header,
 body.nexus-has-global-scene > main,
 body.nexus-has-global-scene > footer,
 body.nexus-has-global-scene > .floating-actions {

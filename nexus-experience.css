@@ -6,7 +6,7 @@
   --nexus-muted: rgba(241, 235, 222, .64);
   position: relative;
   isolation: isolate;
-  height: 500vh;
+  height: 380vh;
   background: var(--nexus-ink);
   color: #f5f0e6;
   overflow: clip;
@@ -69,7 +69,7 @@
   opacity: 0;
   visibility: hidden;
   transform: translate3d(0, 24px, 0);
-  transition: opacity .65s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility .65s;
+  transition: opacity .42s ease, transform .52s cubic-bezier(.2,.7,.2,1), visibility .42s;
 }
 .nexus-chapter-copy.is-active {
   opacity: 1;
@@ -177,7 +177,7 @@
   50% { transform: translateX(85%) scaleX(1); opacity: 1; }
 }
 @media (max-width: 760px) {
-  .nexus-experience { height: 440vh; }
+  .nexus-experience { height: 350vh; }
   .nexus-stage { min-height: 590px; }
   .nexus-world-topline { top: 91px; font-size: 8px; }
   .nexus-world-coordinate { display: none; }

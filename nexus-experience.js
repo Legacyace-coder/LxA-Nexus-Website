@@ -1,156 +1,244 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
 import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const root = document.querySelector('.nexus-experience');
+const root = document.querySelector('.nexus-experience, .nexus-global-experience');
+const isGlobalBackground = Boolean(root?.classList.contains('nexus-global-experience'));
 if (root) {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const chapters = [...root.querySelectorAll('.nexus-chapter-copy')];
-  const shots = [...root.querySelectorAll('.nexus-visual-shot')];
-  const videos = shots.map((shot) => shot.querySelector('video')).filter(Boolean);
-  const currentIndex = root.querySelector('.nexus-index-current');
   const canvas = root.querySelector('.nexus-sequence-canvas');
-  const context = canvas?.getContext('2d', { alpha: false });
-  const sequenceImage = new Image();
-  const sequence = { loaded: false, frame: 0, cell: 384, columns: 11, rows: 11 };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollState = { progress: 0 };
-  let activeChapter = -1;
-  let visible = true;
-  let resizeObserver;
+  let renderer, resizeObserver, raf = 0, visible = true, lastTime = 0;
 
-  const resizeCanvas = () => {
-    if (!canvas || !context) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(rect.width * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
-    renderFrame(sequence.frame);
-  };
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.65));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0x000000, 0);
 
-  const renderFrame = (frame) => {
-    if (!canvas || !context) return;
-    sequence.frame = Math.max(0, Math.min(120, Math.round(frame)));
-    const width = canvas.width;
-    const height = canvas.height;
-    context.fillStyle = '#080807';
-    context.fillRect(0, 0, width, height);
-    if (!sequence.loaded) return;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
+    const ambient = new THREE.HemisphereLight(0xf1dfbd, 0x17120a, 1.7);
+    scene.add(ambient);
 
-    // Fill the entire viewport. The source frame is square, so use a
-    // centered cover crop rather than rendering it as a small centered tile.
-    const scale = Math.max(width / sequence.cell, height / sequence.cell);
-    const drawWidth = sequence.cell * scale;
-    const drawHeight = sequence.cell * scale;
-    const x = (width - drawWidth) / 2;
-    const y = (height - drawHeight) / 2;
-    const col = sequence.frame % sequence.columns;
-    const row = Math.floor(sequence.frame / sequence.columns);
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(
-      sequenceImage,
-      col * sequence.cell, row * sequence.cell, sequence.cell, sequence.cell,
-      x, y, drawWidth, drawHeight
+    const key = new THREE.DirectionalLight(0xffe0ad, 3.1);
+    key.position.set(-3.5, 4.5, 6);
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xb78b4c, 2.25);
+    rim.position.set(4, 1.5, -4);
+    scene.add(rim);
+
+    const lowFill = new THREE.PointLight(0x6f5128, 16, 18, 2);
+    lowFill.position.set(0, -3.2, 2.5);
+    scene.add(lowFill);
+
+    const logoRig = new THREE.Group();
+    scene.add(logoRig);
+
+    // A circular, beveled medallion replaces the former rectangular carrier.
+    // Its cylinder axis is turned toward the camera so the logo spins like a coin.
+    const plate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.90, 0.90, 0.16, 112, 1, false),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x302619,
+        metalness: 0.86,
+        roughness: 0.27,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.2
+      })
     );
-  };
+    plate.rotation.x = Math.PI / 2;
+    logoRig.add(plate);
 
-  sequenceImage.onload = () => {
-    sequence.loaded = true;
-    renderFrame(sequence.frame);
-    if (canvas) canvas.closest('.nexus-visual-shot')?.classList.add('is-sequence-ready');
-  };
-  sequenceImage.onerror = () => {
-    canvas?.closest('.nexus-visual-shot')?.classList.add('is-sequence-error');
-  };
-  sequenceImage.src = 'assets/nexus/chapter-01-atlas.jpg';
+    const goldRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.865, 0.018, 12, 112),
+      new THREE.MeshStandardMaterial({
+        color: 0xb18a4e,
+        metalness: 0.9,
+        roughness: 0.24
+      })
+    );
+    logoRig.add(goldRim);
 
-  if (canvas) {
-    resizeObserver = new ResizeObserver(resizeCanvas);
-    resizeObserver.observe(canvas);
-    resizeCanvas();
-  }
-
-  const activateChapter = (index) => {
-    const next = Math.max(0, Math.min(chapters.length - 1, index));
-    if (next === activeChapter) return;
-    activeChapter = next;
-    chapters.forEach((chapter, i) => chapter.classList.toggle('is-active', i === next));
-    shots.forEach((shot, i) => shot.classList.toggle('is-active', i === next));
-    if (currentIndex) currentIndex.textContent = String(next + 1).padStart(2, '0');
-
-    videos.forEach((video) => {
-      const isCurrent = Number(video.closest('.nexus-visual-shot')?.dataset.visual) === next;
-      if (isCurrent && visible && !reducedMotion) {
-        const playPromise = video.play();
-        if (playPromise?.catch) playPromise.catch(() => {});
-      } else {
-        video.pause();
-      }
+    const logoMaterial = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.015,
+      side: THREE.DoubleSide,
+      toneMapped: false
     });
 
-    if (!reducedMotion) {
-      const heading = chapters[next]?.querySelector('h1, h2');
-      if (heading) gsap.fromTo(heading,
-        { y: 18, opacity: 0.65 },
-        { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out', overwrite: true }
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load('assets/logo-full.webp', (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      logoMaterial.map = texture;
+      logoMaterial.needsUpdate = true;
+
+      const aspect = texture.image.width / texture.image.height;
+      const maxWidth = 1.98;
+      const maxHeight = 0.92;
+      const width = Math.min(maxWidth, maxHeight * aspect);
+      const height = width / aspect;
+      const artworkGeometry = new THREE.PlaneGeometry(width, height);
+
+      // Print the same mark on both faces so the logo remains readable
+      // throughout a complete 360-degree camera orbit.
+      const frontArtwork = new THREE.Mesh(artworkGeometry, logoMaterial);
+      frontArtwork.position.set(0, 0, 0.088);
+      logoRig.add(frontArtwork);
+
+      const reverseArtwork = new THREE.Mesh(
+        artworkGeometry,
+        logoMaterial.clone()
       );
-    }
-  };
+      reverseArtwork.position.set(0, 0, -0.088);
+      reverseArtwork.rotation.y = Math.PI;
+      logoRig.add(reverseArtwork);
 
-  videos.forEach((video, index) => {
-    video.muted = true;
-    video.playsInline = true;
-    video.loop = true;
-    video.preload = index === 0 ? 'metadata' : 'none';
-    video.addEventListener('error', () => {
-      video.closest('.nexus-visual-shot')?.classList.add('is-media-fallback');
-    }, { once: true });
-  });
-
-  const updateExperience = () => {
-    const progress = Math.max(0, Math.min(1, scrollState.progress));
-    const index = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
-    activateChapter(index);
-    if (index === 0) renderFrame(progress * chapters.length * 120);
-  };
-
-  activateChapter(0);
-  renderFrame(0);
-
-  if (!reducedMotion) {
-    gsap.to(scrollState, {
-      progress: 1,
-      ease: 'none',
-      onUpdate: updateExperience,
-      scrollTrigger: {
-        trigger: root,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.35,
-        invalidateOnRefresh: true
-      }
+      root.classList.add('nexus-logo-ready');
+    }, undefined, (error) => {
+      root.classList.add('nexus-webgl-fallback');
+      console.warn('LxA Nexus logo texture could not be loaded:', error);
     });
 
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      const activeVideo = shots[activeChapter]?.querySelector('video');
-      if (!activeVideo) return;
-      if (visible) {
-        const playPromise = activeVideo.play();
-        if (playPromise?.catch) playPromise.catch(() => {});
-      } else {
-        activeVideo.pause();
+    // Floating starfield: warm pinpoints at varied depths create gentle parallax
+    // around the mark without competing with the logo.
+    const starCount = 260;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 19;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 11;
+      starPositions[i * 3 + 2] = -1.8 - Math.random() * 10;
+      const tint = Math.random() > 0.72 ? new THREE.Color(0xd8b777) : new THREE.Color(0xe8e4da);
+      starColors[i * 3] = tint.r;
+      starColors[i * 3 + 1] = tint.g;
+      starColors[i * 3 + 2] = tint.b;
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({
+        size: 0.026,
+        sizeAttenuation: true,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+      })
+    );
+    scene.add(stars);
+
+    // A smaller, softer layer adds depth behind the brighter star points.
+    const dustCount = 190;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPositions[i * 3] = (Math.random() - 0.5) * 17;
+      dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      dustPositions[i * 3 + 2] = -3 - Math.random() * 9;
+    }
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dust = new THREE.Points(
+      dustGeometry,
+      new THREE.PointsMaterial({
+        color: 0xc4a16a,
+        size: 0.012,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      })
+    );
+    scene.add(dust);
+
+    const resize = () => {
+      const width = Math.max(1, canvas.clientWidth || innerWidth);
+      const height = Math.max(1, canvas.clientHeight || innerHeight);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      const mobile = width < 760;
+      camera.fov = mobile ? 37 : 31;
+      camera.position.z = mobile ? 9.5 : 8.2;
+      logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
+      logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 0.72 : 0.05);
+      if (isGlobalBackground) camera.position.z = mobile ? 10.8 : 9.8;
+      camera.updateProjectionMatrix();
+    };
+    resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const render = (time = 0) => {
+      raf = requestAnimationFrame(render);
+      if (!visible || !renderer) return;
+
+      const elapsed = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+      lastTime = time;
+      const p = scrollState.progress;
+
+      // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
+      if (!reducedMotion) {
+        logoRig.rotation.y += elapsed * 0.52; // Continuous coin-like spin; never resets at the end of a cycle.
+        logoRig.rotation.x = Math.sin(time * 0.00022) * 0.035;
+        logoRig.rotation.z = Math.sin(time * 0.00016) * 0.012;
+        dust.rotation.y += elapsed * 0.006;
+        stars.rotation.y += elapsed * 0.012;
+        stars.rotation.x = Math.sin(time * 0.00012) * 0.018;
       }
+
+      const orbit = p * Math.PI * 2;
+      const pitch = Math.sin(p * Math.PI * 2) * 0.16;
+      const radius = camera.aspect < 0.72 ? 9.5 : camera.aspect < 1 ? 8.8 : 8.15;
+      const targetX = logoRig.position.x;
+      const targetY = logoRig.position.y;
+      camera.position.x = targetX + Math.sin(orbit) * radius;
+      camera.position.y = targetY + pitch * 2.1;
+      camera.position.z = Math.cos(orbit) * radius;
+      camera.lookAt(targetX, targetY, 0);
+      renderer.render(scene, camera);
+    };
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) lastTime = 0;
     }, { threshold: 0 });
-    observer.observe(root);
-  } else {
-    chapters.forEach((chapter) => chapter.classList.add('is-active'));
-    shots.forEach((shot, index) => shot.classList.toggle('is-active', index === 0));
+    visibilityObserver.observe(root);
+
+    if (!reducedMotion && !isGlobalBackground) {
+      gsap.to(scrollState, {
+        progress: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.8,
+          invalidateOnRefresh: true
+        }
+      });
+    }
+    render();
+  } catch (error) {
+    root.classList.add('nexus-webgl-fallback');
+    console.warn('LxA Nexus 3D scene unavailable:', error);
   }
 
-  window.addEventListener('pagehide', () => {
-    videos.forEach((video) => video.pause());
+  addEventListener('pagehide', () => {
+    if (raf) cancelAnimationFrame(raf);
     resizeObserver?.disconnect();
+    renderer?.dispose();
   }, { once: true });
 }

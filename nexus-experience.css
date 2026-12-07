@@ -351,3 +351,302 @@
 @media (prefers-reduced-motion: reduce) {
   .nexus-sequence-canvas { display: none; }
 }
+
+
+/* One continuous hero world: no rotating stock-footage panels. */
+.nexus-experience {
+  height: 540vh;
+  background: #080807;
+}
+.nexus-stage {
+  min-height: 640px;
+  background:
+    radial-gradient(ellipse at 73% 44%, rgba(145, 112, 57, .17), transparent 39%),
+    radial-gradient(ellipse at 22% 82%, rgba(93, 72, 39, .13), transparent 34%),
+    #080807;
+}
+.nexus-visuals,
+.nexus-visual-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nexus-visual-shot {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+}
+.nexus-visual-shade {
+  background:
+    linear-gradient(90deg, rgba(8,8,7,.97) 0%, rgba(8,8,7,.86) 25%, rgba(8,8,7,.48) 51%, rgba(8,8,7,.08) 100%),
+    linear-gradient(0deg, rgba(8,8,7,.76) 0%, transparent 30%, rgba(8,8,7,.16) 100%);
+}
+.nexus-sequence-canvas {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 76% 47%, rgba(181, 139, 66, .18), transparent 43%),
+    #080807;
+}
+.nexus-world-copy { width: min(530px, 45vw); }
+.nexus-chapter-copy h1,
+.nexus-chapter-copy h2 {
+  text-wrap: balance;
+}
+.nexus-world-bottom { z-index: 4; }
+.nexus-world-index { z-index: 4; }
+.nexus-visual-caption { z-index: 2; }
+.nexus-scroll-track { z-index: 0; }
+@media (max-width: 760px) {
+  .nexus-experience { height: 480vh; }
+  .nexus-stage { min-height: 620px; }
+  .nexus-visual-shade {
+    background:
+      linear-gradient(90deg, rgba(8,8,7,.5), rgba(8,8,7,.08) 100%),
+      linear-gradient(0deg, rgba(8,8,7,.99) 0%, rgba(8,8,7,.9) 30%, rgba(8,8,7,.18) 78%, rgba(8,8,7,.34) 100%);
+  }
+  .nexus-world-copy { width: calc(100% - 50px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-experience { height: auto; }
+  .nexus-visuals { display: none; }
+}
+
+
+/* Single-object brand orbit: the 3D mark is part of the page, not a boxed video panel. */
+.nexus-experience {
+  --nexus-ink: #080807;
+  position: relative;
+  height: 360vh;
+  isolation: isolate;
+  overflow: clip;
+  color: #f5f0e6;
+  background:
+    radial-gradient(ellipse at 72% 43%, rgba(132, 99, 48, .105), transparent 42%),
+    linear-gradient(180deg, #090908 0%, #080807 58%, #090908 100%);
+}
+.nexus-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 48%, rgba(153, 119, 63, .10), transparent 38%),
+    radial-gradient(ellipse at 40% 110%, rgba(93, 70, 36, .08), transparent 48%),
+    transparent;
+}
+.nexus-sequence-canvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.nexus-hero-copy {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(26px, 9vw, 142px);
+  width: min(470px, 38vw);
+  transform: translateY(-43%);
+  pointer-events: none;
+}
+.nexus-hero-copy .nexus-kicker {
+  display: block;
+  margin-bottom: 25px;
+  color: #d2b77f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .23em;
+}
+.nexus-hero-copy h1 {
+  color: #f3eee4;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(58px, 7.3vw, 108px);
+  font-weight: 500;
+  letter-spacing: -.085em;
+  line-height: .88;
+  text-wrap: balance;
+}
+.nexus-hero-copy h1 em {
+  color: #d9bd86;
+  font-style: normal;
+}
+.nexus-hero-copy p {
+  max-width: 390px;
+  margin-top: 26px;
+  color: rgba(241, 235, 222, .66);
+  font-size: 14px;
+  line-height: 1.85;
+}
+.nexus-hero-copy .nexus-world-link {
+  pointer-events: auto;
+  margin-top: 24px;
+}
+.nexus-hero-topline,
+.nexus-hero-bottom {
+  position: absolute;
+  z-index: 3;
+  left: clamp(24px, 5.3vw, 84px);
+  right: clamp(24px, 5.3vw, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(235, 222, 195, .48);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+.nexus-hero-topline { top: clamp(94px, 12vh, 126px); }
+.nexus-hero-bottom { bottom: 32px; }
+.nexus-hero-bottom .nexus-scroll-line { width: min(24vw, 250px); }
+.nexus-hero-bottom .nexus-scroll-line i { animation: nexus-scroll-pulse 2.2s ease-in-out infinite; }
+.nexus-visuals,
+.nexus-visual-shade,
+.nexus-world-grain,
+.nexus-world-copy,
+.nexus-world-index,
+.nexus-world-bottom,
+.nexus-scroll-track { display: none !important; }
+.nexus-webgl-fallback .nexus-stage {
+  position: relative;
+  min-height: 100svh;
+  padding: 150px 28px 70px;
+}
+.nexus-webgl-fallback .nexus-sequence-canvas { display: none; }
+@media (max-width: 760px) {
+  .nexus-experience { height: 300vh; }
+  .nexus-stage { min-height: 620px; }
+  .nexus-hero-copy {
+    top: auto;
+    bottom: 13%;
+    left: 26px;
+    width: min(78vw, 410px);
+    transform: none;
+  }
+  .nexus-hero-copy h1 { font-size: clamp(55px, 13.5vw, 84px); }
+  .nexus-hero-copy p { max-width: 340px; margin-top: 18px; font-size: 13px; }
+  .nexus-hero-copy .nexus-kicker { margin-bottom: 18px; }
+  .nexus-hero-topline { top: 91px; }
+  .nexus-hero-topline span:last-child { display: none; }
+  .nexus-hero-bottom { bottom: 24px; }
+  .nexus-hero-bottom .nexus-scroll-line { width: 32vw; }
+}
+@media (max-width: 390px) {
+  .nexus-hero-copy { width: calc(100% - 52px); }
+  .nexus-hero-copy h1 { font-size: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-experience { height: auto; }
+  .nexus-stage { position: relative; min-height: 100svh; }
+  .nexus-hero-bottom .nexus-scroll-line i { animation: none; }
+}
+
+
+/* Mobile legibility: separate the copy from the gold mark with a soft shadow field
+   and use a cooler platinum accent instead of competing champagne-gold lettering. */
+@media (max-width: 760px) {
+  .nexus-hero-copy {
+    isolation: isolate;
+    width: calc(100% - 52px);
+    left: 26px;
+    bottom: max(10%, 68px);
+  }
+  .nexus-hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -34px -26px -28px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 30% 58%,
+      rgba(5, 5, 5, .94) 0%,
+      rgba(5, 5, 5, .82) 42%,
+      rgba(5, 5, 5, .38) 72%,
+      transparent 100%);
+  }
+  .nexus-hero-copy .nexus-kicker {
+    color: #e4e5e3;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy h1 {
+    color: #fbfaf7;
+    text-shadow: 0 3px 24px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy h1 em {
+    color: #dce3e8;
+    text-shadow: 0 3px 24px rgba(0, 0, 0, .95);
+  }
+  .nexus-hero-copy p {
+    color: rgba(250, 249, 245, .9);
+    text-shadow: 0 2px 15px rgba(0, 0, 0, .95);
+  }
+  .nexus-hero-copy .nexus-world-link {
+    color: #fff;
+    border-bottom-color: rgba(220, 227, 232, .72);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy .nexus-world-link span { color: #dce3e8; }
+  .nexus-hero-topline,
+  .nexus-hero-bottom {
+    color: rgba(246, 244, 237, .78);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+  }
+}
+
+@media (max-width: 390px) {
+  .nexus-hero-copy { bottom: max(9%, 62px); }
+  .nexus-hero-copy h1 { font-size: 52px; }
+  .nexus-hero-copy p { font-size: 12px; line-height: 1.72; }
+}
+
+
+/* Shared, low-profile 3D identity layer for interior pages. */
+.nexus-global-experience {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 70% 48%, rgba(145, 112, 57, .075), transparent 42%),
+    radial-gradient(ellipse at 15% 82%, rgba(93, 72, 39, .065), transparent 34%);
+  opacity: .34;
+}
+.nexus-global-experience .nexus-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.nexus-global-experience .nexus-sequence-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body.nexus-has-global-scene {
+  position: relative;
+  background: transparent !important;
+  isolation: isolate;
+}
+body.nexus-has-global-scene > main,
+body.nexus-has-global-scene > footer,
+body.nexus-has-global-scene > .floating-actions {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .nexus-global-experience { opacity: .23; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-global-experience { opacity: .18; }
+}

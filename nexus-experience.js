@@ -110,13 +110,43 @@ if (root) {
       console.warn('LxA Nexus logo texture could not be loaded:', error);
     });
 
-    // Sparse, almost imperceptible flecks add depth without creating a separate scene.
-    const dustCount = 230;
+    // Floating starfield: warm pinpoints at varied depths create gentle parallax
+    // around the mark without competing with the logo.
+    const starCount = 260;
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 19;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 11;
+      starPositions[i * 3 + 2] = -1.8 - Math.random() * 10;
+      const tint = Math.random() > 0.72 ? new THREE.Color(0xd8b777) : new THREE.Color(0xe8e4da);
+      starColors[i * 3] = tint.r;
+      starColors[i * 3 + 1] = tint.g;
+      starColors[i * 3 + 2] = tint.b;
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({
+        size: 0.026,
+        sizeAttenuation: true,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+      })
+    );
+    scene.add(stars);
+
+    // A smaller, softer layer adds depth behind the brighter star points.
+    const dustCount = 190;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
-      dustPositions[i * 3] = (Math.random() - 0.5) * 15;
-      dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      dustPositions[i * 3 + 2] = -2 - Math.random() * 7;
+      dustPositions[i * 3] = (Math.random() - 0.5) * 17;
+      dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      dustPositions[i * 3 + 2] = -3 - Math.random() * 9;
     }
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
@@ -126,7 +156,7 @@ if (root) {
         color: 0xc4a16a,
         size: 0.012,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.22,
         depthWrite: false
       })
     );
@@ -163,6 +193,8 @@ if (root) {
         logoRig.rotation.x = Math.sin(time * 0.00022) * 0.035;
         logoRig.rotation.z = Math.sin(time * 0.00016) * 0.012;
         dust.rotation.y += elapsed * 0.006;
+        stars.rotation.y += elapsed * 0.012;
+        stars.rotation.x = Math.sin(time * 0.00012) * 0.018;
       }
 
       const orbit = p * Math.PI * 2;

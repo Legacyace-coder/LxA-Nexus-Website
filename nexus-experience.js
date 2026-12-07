@@ -8,16 +8,15 @@ if (root) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chapters = [...root.querySelectorAll('.nexus-chapter-copy')];
   const shots = [...root.querySelectorAll('.nexus-visual-shot')];
-  const videos = shots.map((shot) => shot.querySelector('video')).filter(Boolean);
   const currentIndex = root.querySelector('.nexus-index-current');
   const canvas = root.querySelector('.nexus-sequence-canvas');
   const context = canvas?.getContext('2d', { alpha: false });
   const sequenceImage = new Image();
-  const sequence = { loaded: false, frame: 0, cell: 384, columns: 11, rows: 11 };
+  const sequence = { loaded: false, frame: 0, cell: 384, columns: 11 };
   const scrollState = { progress: 0 };
   let activeChapter = -1;
-  let visible = true;
   let resizeObserver;
+  let visibilityObserver;
 
   const resizeCanvas = () => {
     if (!canvas || !context) return;
@@ -33,32 +32,64 @@ if (root) {
     sequence.frame = Math.max(0, Math.min(120, Math.round(frame)));
     const width = canvas.width;
     const height = canvas.height;
+    if (!width || !height) return;
+    context.clearRect(0, 0, width, height);
     context.fillStyle = '#080807';
     context.fillRect(0, 0, width, height);
     if (!sequence.loaded) return;
 
-    // Fill the entire viewport. The source frame is square, so use a
-    // centered cover crop rather than rendering it as a small centered tile.
-    const scale = Math.max(width / sequence.cell, height / sequence.cell);
-    const drawWidth = sequence.cell * scale;
-    const drawHeight = sequence.cell * scale;
-    const x = (width - drawWidth) / 2;
-    const y = (height - drawHeight) / 2;
     const col = sequence.frame % sequence.columns;
     const row = Math.floor(sequence.frame / sequence.columns);
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(
-      sequenceImage,
-      col * sequence.cell, row * sequence.cell, sequence.cell, sequence.cell,
-      x, y, drawWidth, drawHeight
-    );
+    const sx = col * sequence.cell;
+    const sy = row * sequence.cell;
+
+    // Atmospheric full-bleed layer: the low-resolution source is blurred,
+    // darkened and used only for colour and movement behind the composition.
+    const coverScale = Math.max(width / sequence.cell, height / sequence.cell);
+    const coverW = sequence.cell * coverScale;
+    const coverH = sequence.cell * coverScale;
+    context.save();
+    context.filter = `blur(${Math.max(12, Math.round(Math.min(width, height) * 0.035))}px) brightness(.43) saturate(.72)`;
+    context.drawImage(sequenceImage, sx, sy, sequence.cell, sequence.cell,
+      (width - coverW) / 2, (height - coverH) / 2, coverW, coverH);
+    context.restore();
+
+    // A deep editorial vignette keeps the real brand copy readable.
+    const shade = context.createLinearGradient(0, 0, width, 0);
+    shade.addColorStop(0, 'rgba(7,7,6,.96)');
+    shade.addColorStop(.38, 'rgba(7,7,6,.74)');
+    shade.addColorStop(.72, 'rgba(7,7,6,.20)');
+    shade.addColorStop(1, 'rgba(7,7,6,.30)');
+    context.fillStyle = shade;
+    context.fillRect(0, 0, width, height);
+    const bottomShade = context.createLinearGradient(0, height * .55, 0, height);
+    bottomShade.addColorStop(0, 'rgba(7,7,6,0)');
+    bottomShade.addColorStop(1, 'rgba(7,7,6,.72)');
+    context.fillStyle = bottomShade;
+    context.fillRect(0, height * .55, width, height * .45);
+
+    // Keep the actual 384px source frame intact instead of stretching it
+    // across the viewport. Its size and placement respond to the device.
+    const mobile = width / height < .78;
+    const size = mobile
+      ? Math.min(width * .92, height * .47)
+      : Math.min(height * .76, width * .43, 620 * (window.devicePixelRatio || 1));
+    const x = mobile ? (width - size) / 2 : width - size - width * .065;
+    const y = mobile ? height * .105 : (height - size) / 2;
+    context.save();
+    context.shadowColor = 'rgba(0,0,0,.5)';
+    context.shadowBlur = Math.max(12, size * .035);
+    context.drawImage(sequenceImage, sx, sy, sequence.cell, sequence.cell, x, y, size, size);
+    context.restore();
+    context.strokeStyle = 'rgba(210,178,119,.38)';
+    context.lineWidth = Math.max(1, window.devicePixelRatio || 1);
+    context.strokeRect(x + .5, y + .5, size - 1, size - 1);
   };
 
   sequenceImage.onload = () => {
     sequence.loaded = true;
     renderFrame(sequence.frame);
-    if (canvas) canvas.closest('.nexus-visual-shot')?.classList.add('is-sequence-ready');
+    canvas?.closest('.nexus-visual-shot')?.classList.add('is-sequence-ready');
   };
   sequenceImage.onerror = () => {
     canvas?.closest('.nexus-visual-shot')?.classList.add('is-sequence-error');
@@ -79,40 +110,20 @@ if (root) {
     shots.forEach((shot, i) => shot.classList.toggle('is-active', i === next));
     if (currentIndex) currentIndex.textContent = String(next + 1).padStart(2, '0');
 
-    videos.forEach((video) => {
-      const isCurrent = Number(video.closest('.nexus-visual-shot')?.dataset.visual) === next;
-      if (isCurrent && visible && !reducedMotion) {
-        const playPromise = video.play();
-        if (playPromise?.catch) playPromise.catch(() => {});
-      } else {
-        video.pause();
-      }
-    });
-
     if (!reducedMotion) {
       const heading = chapters[next]?.querySelector('h1, h2');
       if (heading) gsap.fromTo(heading,
-        { y: 18, opacity: 0.65 },
-        { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out', overwrite: true }
+        { y: 22, opacity: 0 },
+        { y: 0, opacity: 1, duration: .62, ease: 'power3.out', overwrite: true }
       );
     }
   };
-
-  videos.forEach((video, index) => {
-    video.muted = true;
-    video.playsInline = true;
-    video.loop = true;
-    video.preload = index === 0 ? 'metadata' : 'none';
-    video.addEventListener('error', () => {
-      video.closest('.nexus-visual-shot')?.classList.add('is-media-fallback');
-    }, { once: true });
-  });
 
   const updateExperience = () => {
     const progress = Math.max(0, Math.min(1, scrollState.progress));
     const index = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
     activateChapter(index);
-    if (index === 0) renderFrame(progress * chapters.length * 120);
+    if (index === 0) renderFrame((progress * chapters.length) * 120);
   };
 
   activateChapter(0);
@@ -127,30 +138,22 @@ if (root) {
         trigger: root,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.35,
+        scrub: .55,
         invalidateOnRefresh: true
       }
     });
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      const activeVideo = shots[activeChapter]?.querySelector('video');
-      if (!activeVideo) return;
-      if (visible) {
-        const playPromise = activeVideo.play();
-        if (playPromise?.catch) playPromise.catch(() => {});
-      } else {
-        activeVideo.pause();
-      }
-    }, { threshold: 0 });
-    observer.observe(root);
   } else {
     chapters.forEach((chapter) => chapter.classList.add('is-active'));
     shots.forEach((shot, index) => shot.classList.toggle('is-active', index === 0));
   }
 
+  visibilityObserver = new IntersectionObserver(([entry]) => {
+    root.classList.toggle('is-experience-visible', entry.isIntersecting);
+  }, { threshold: 0 });
+  visibilityObserver.observe(root);
+
   window.addEventListener('pagehide', () => {
-    videos.forEach((video) => video.pause());
     resizeObserver?.disconnect();
+    visibilityObserver?.disconnect();
   }, { once: true });
 }

@@ -21,7 +21,7 @@
 <meta property="og:description" content="Websites, training, and digital systems built to grow with your business.">
 <meta property="og:type" content="website">
 
-<meta name="theme-color" id="theme-color-meta" content="#050505">
+<meta name="theme-color" id="theme-color-meta" content="#080807">
 
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="nexus-experience.css">
 
 <script>
 (function () {
@@ -42,7 +43,7 @@
   var theme = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   document.documentElement.setAttribute('data-theme', theme);
   var meta = document.getElementById('theme-color-meta');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f8faff' : '#171b28');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f0e8' : '#080807');
 })();
 </script>
 
@@ -140,78 +141,76 @@
 
 </header>
 
-<!-- Hero Section -->
-<section class="hero" id="home">
-
-<canvas id="nexus-canvas"></canvas>
-
-<div class="hero-content">
-
-<span class="eyebrow"><i class="fa-solid fa-diagram-project"></i> LxA Nexus · Technology Studio</span>
-
-<h1>
-Websites, Training &amp; Systems <span class="highlight">Built to Grow With You</span>
-</h1>
-
-<p>
-One senior team handles the design, the code, and the security — end to end, so nothing gets lost between vendors and you're live in weeks, not quarters.
-</p>
-
-<div class="status-badge">
-<span class="status-dot"></span>
-Available for new projects
-</div>
-
-<div class="hero-buttons">
-
-<a href="contact.html" class="btn primary">
-Get Started
-</a>
-
-<a href="projects.html" class="btn secondary">
-Our Projects
-</a>
-
-</div>
-
-<div class="hero-stats">
-<div class="stat">
-<strong>60+</strong>
-<span>Projects Shipped</span>
-</div>
-<div class="stat">
-<strong>98%</strong>
-<span>Client Retention</span>
-</div>
-<div class="stat">
-<strong>24/7</strong>
-<span>Systems Uptime</span>
-</div>
-</div>
-
-</div>
-
-<div class="hero-image">
-
-<span class="frame-corner tl"></span>
-<span class="frame-corner tr"></span>
-<span class="frame-corner bl"></span>
-<span class="frame-corner br"></span>
-
-<div class="chip-glow"></div>
-<i class="fa-solid fa-microchip"></i>
-
-<span class="float-tag tag-web">Web</span>
-<span class="float-tag tag-ai">AI</span>
-<span class="float-tag tag-cloud">Cloud</span>
-
-</div>
-
-<div class="scroll-cue">
-<span>Scroll</span>
-<i class="fa-solid fa-chevron-down"></i>
-</div>
-
+<section class="nexus-experience" id="home" aria-label="LxA Nexus immersive introduction">
+  <div class="nexus-stage">
+    <div class="nexus-visuals" aria-label="LxA Nexus in action">
+      <div class="nexus-visual-shot nexus-sequence-shot is-active" data-visual="0">
+        <canvas class="nexus-sequence-canvas" aria-label="LxA Nexus cinematic brand introduction controlled by scrolling"></canvas>
+        <span class="nexus-visual-caption">LxA NEXUS / TECHNOLOGY THAT MOVES YOU</span>
+      </div>
+      <div class="nexus-visual-shot" data-visual="1">
+        <video muted playsinline loop preload="none" poster="assets/case-studies/muvy/app-screenshot.png" aria-label="Digital product design and development">
+          <source src="https://videos.pexels.com/video-files/31916834/31916834-hd_1920_1080_25fps.mp4" type="video/mp4">
+        </video>
+        <span class="nexus-visual-caption">DESIGN / DIGITAL PRODUCTS</span>
+      </div>
+      <div class="nexus-visual-shot" data-visual="2">
+        <video muted playsinline loop preload="none" poster="assets/case-studies/northstar/digital-assets.jpg" aria-label="Technology professionals collaborating around software">
+          <source src="https://videos.pexels.com/video-files/8632602/8632602-hd_1920_1080_25fps.mp4" type="video/mp4">
+        </video>
+        <span class="nexus-visual-caption">ENGINEERING / CONNECTED SYSTEMS</span>
+      </div>
+      <div class="nexus-visual-shot" data-visual="3">
+        <video muted playsinline loop preload="none" poster="assets/case-studies/school/classroom.jpg" aria-label="Students learning with computers">
+          <source src="https://videos.pexels.com/video-files/31667523/31667523-hd_1920_1080_25fps.mp4" type="video/mp4">
+        </video>
+        <span class="nexus-visual-caption">LEARNING / PRACTICAL SKILLS</span>
+      </div>
+      <div class="nexus-visual-shade" aria-hidden="true"></div>
+    </div>
+    <div class="nexus-world-grain" aria-hidden="true"></div>
+    <div class="nexus-world-topline">
+      <span>LEGACY × ACE</span>
+      <span class="nexus-world-coordinate">06° 27' N&nbsp; / &nbsp;03° 24' E</span>
+    </div>
+    <div class="nexus-world-index" aria-hidden="true"><span class="nexus-index-current">01</span><i></i><span>04</span></div>
+    <div class="nexus-world-copy">
+      <article class="nexus-chapter-copy is-active" data-chapter="0">
+        <span class="nexus-kicker">LxA NEXUS&nbsp; / &nbsp;TECHNOLOGY STUDIO</span>
+        <h1>Technology<br>that <em>moves you.</em></h1>
+        <p>We design and build websites, digital platforms, and practical technology solutions that help businesses move forward.</p>
+        <div class="nexus-world-actions"><a class="nexus-world-link" href="contact.html">Build with us <span>↗</span></a><span class="nexus-world-note">DESIGN&nbsp; · &nbsp;ENGINEERING&nbsp; · &nbsp;STRATEGY</span></div>
+      </article>
+      <article class="nexus-chapter-copy" data-chapter="1">
+        <span class="nexus-kicker">01&nbsp; / &nbsp;BUILD &amp; CREATE</span>
+        <h2>Ideas become<br><em>real products.</em></h2>
+        <p>From responsive websites and landing pages to full digital platforms, we turn your idea into something people can use.</p>
+        <div class="nexus-world-actions"><a class="nexus-world-link" href="services.html">Explore web development <span>↗</span></a><span class="nexus-world-note">WEB&nbsp; · &nbsp;PRODUCTS&nbsp; · &nbsp;EXPERIENCES</span></div>
+      </article>
+      <article class="nexus-chapter-copy" data-chapter="2">
+        <span class="nexus-kicker">02&nbsp; / &nbsp;LEARN &amp; ENGINEER</span>
+        <h2>Build skills.<br><em>Build systems.</em></h2>
+        <p>We teach practical programming and computer skills, while engineering the cloud, AI, and secure systems modern work depends on.</p>
+        <div class="nexus-world-actions"><a class="nexus-world-link" href="training.html">Explore training <span>↗</span></a><span class="nexus-world-note">TRAINING&nbsp; · &nbsp;CLOUD&nbsp; · &nbsp;AI&nbsp; · &nbsp;SECURITY</span></div>
+      </article>
+      <article class="nexus-chapter-copy" data-chapter="3">
+        <span class="nexus-kicker">03&nbsp; / &nbsp;GROW WITH CONFIDENCE</span>
+        <h2>Your next<br><em>move starts here.</em></h2>
+        <p>Whether you're launching an idea, improving a business, or learning to build, LxA Nexus helps you take the next step with technology.</p>
+        <div class="nexus-world-actions"><a class="nexus-world-link" href="projects.html">Explore our work <span>↗</span></a><span class="nexus-world-note">WHERE LEGACY MEETS ACE</span></div>
+      </article>
+    </div>
+    <div class="nexus-world-bottom">
+      <span>SCROLL TO EXPLORE</span>
+      <span class="nexus-scroll-line"><i></i></span>
+      <span class="nexus-world-bottom-right">AN INTERACTIVE STUDIO EXPERIENCE</span>
+    </div>
+    <noscript><p class="nexus-no-script">LxA Nexus — where strategy, design, and engineering meet. Explore our <a href="services.html">services</a>, <a href="projects.html">projects</a>, and <a href="contact.html">contact page</a>.</p></noscript>
+  </div>
+  <div class="nexus-scroll-track" aria-hidden="true">
+    <div class="nexus-scroll-step"></div><div class="nexus-scroll-step"></div>
+    <div class="nexus-scroll-step"></div><div class="nexus-scroll-step"></div>
+  </div>
 </section>
 
 <section class="home-intro" aria-labelledby="home-intro-title">
@@ -1109,6 +1108,7 @@ Our Projects
 </div>
 
 <script src="script.js"></script>
+<script type="module" src="nexus-experience.js"></script>
 
 <!-- Tawk.to live chat — removed for now. To bring it back, restore this block:
 <script type="text/javascript">

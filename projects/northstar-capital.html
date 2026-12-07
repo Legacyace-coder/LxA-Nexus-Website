@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="../project-pages.css">
+<link rel="stylesheet" href="../nexus-experience.css">
     <title>Northstar Capital | LxA Nexus</title>
     <script>
       (() => {
@@ -28,7 +29,14 @@
       })();
     </script>
 </head>
-<body>
+<body class="nexus-has-global-scene">
+
+<div class="nexus-global-experience" aria-hidden="true">
+  <div class="nexus-stage">
+    <canvas class="nexus-sequence-canvas"></canvas>
+  </div>
+</div>
+
 <header>
 <nav class="navbar">
 <a href="../index.html" class="logo">
@@ -230,5 +238,6 @@
 </footer>
 
 <script src="../script.js"></script>
+<script type="module" src="../nexus-experience.js"></script>
 </body>
 </html>

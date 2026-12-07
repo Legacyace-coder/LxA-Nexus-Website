@@ -170,7 +170,7 @@ if (root) {
         dust.rotation.y += elapsed * 0.006;
       }
 
-      const orbit = (p - 0.5) * 1.72;
+      const orbit = p * 1.82;
       const pitch = Math.sin(p * Math.PI * 2) * 0.16;
       const radius = camera.aspect < 0.72 ? 9.5 : camera.aspect < 1 ? 8.8 : 8.15;
       const targetX = logoRig.position.x;

@@ -37,11 +37,13 @@ if (root) {
     context.fillRect(0, 0, width, height);
     if (!sequence.loaded) return;
 
-    const mobile = window.matchMedia('(max-width: 760px)').matches;
-    const sideWidth = mobile ? width : width * 0.68;
-    const size = Math.min(height * (mobile ? 0.78 : 0.98), sideWidth);
-    const x = mobile ? (width - size) / 2 : width - size - width * 0.015;
-    const y = mobile ? height * 0.015 : (height - size) / 2;
+    // Fill the entire viewport. The source frame is square, so use a
+    // centered cover crop rather than rendering it as a small centered tile.
+    const scale = Math.max(width / sequence.cell, height / sequence.cell);
+    const drawWidth = sequence.cell * scale;
+    const drawHeight = sequence.cell * scale;
+    const x = (width - drawWidth) / 2;
+    const y = (height - drawHeight) / 2;
     const col = sequence.frame % sequence.columns;
     const row = Math.floor(sequence.frame / sequence.columns);
     context.imageSmoothingEnabled = true;
@@ -49,7 +51,7 @@ if (root) {
     context.drawImage(
       sequenceImage,
       col * sequence.cell, row * sequence.cell, sequence.cell, sequence.cell,
-      x, y, size, size
+      x, y, drawWidth, drawHeight
     );
   };
 

@@ -253,3 +253,76 @@
   visibility: visible;
   transform: none;
 }
+
+
+/* Cinematic real-footage chapter system */
+.nexus-visuals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #080807;
+  pointer-events: none;
+}
+.nexus-visual-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.045);
+  transition: opacity .48s ease, transform 1.1s cubic-bezier(.2,.7,.2,1), visibility .48s;
+  will-change: opacity, transform;
+}
+.nexus-visual-shot.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+}
+.nexus-visual-shot video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.68) contrast(1.08) brightness(.72);
+  transform: scale(1.025);
+  transition: transform 7s linear;
+}
+.nexus-visual-shot.is-active video { transform: scale(1.09); }
+.nexus-visual-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8,8,7,.98) 0%, rgba(8,8,7,.9) 22%, rgba(8,8,7,.55) 48%, rgba(8,8,7,.12) 100%),
+    linear-gradient(0deg, rgba(8,8,7,.82) 0%, transparent 28%, rgba(8,8,7,.24) 100%),
+    linear-gradient(180deg, rgba(8,8,7,.32), transparent 24%, transparent 76%, rgba(8,8,7,.42));
+}
+.nexus-visual-caption {
+  position: absolute;
+  right: clamp(22px, 5.3vw, 84px);
+  bottom: 76px;
+  color: rgba(235,222,195,.54);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+.nexus-world-grain { z-index: 1; opacity: .09; }
+.nexus-world-copy { z-index: 2; }
+.nexus-world-topline, .nexus-world-bottom, .nexus-world-index { z-index: 3; }
+.nexus-visual-shot video::-webkit-media-controls { display: none !important; }
+@media (max-width: 760px) {
+  .nexus-visual-shot video { object-position: 58% center; filter: saturate(.7) contrast(1.06) brightness(.58); }
+  .nexus-visual-shade {
+    background:
+      linear-gradient(90deg, rgba(8,8,7,.72), rgba(8,8,7,.18) 100%),
+      linear-gradient(0deg, rgba(8,8,7,.98) 0%, rgba(8,8,7,.84) 26%, rgba(8,8,7,.08) 75%, rgba(8,8,7,.32) 100%);
+  }
+  .nexus-visual-caption { right: 25px; bottom: 72px; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-visual-shot { transition: none; transform: none; }
+  .nexus-visual-shot video { transform: none; }
+}
+.nexus-webgl-fallback .nexus-visuals { position: absolute; min-height: 100%; }

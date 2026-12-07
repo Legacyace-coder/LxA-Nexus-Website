@@ -11,7 +11,7 @@ if (root) {
   const currentIndex = root.querySelector('.nexus-index-current');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { progress: 0 };
-  let renderer, resizeObserver, raf = 0, visible = true, activeChapter = -1;
+  let renderer, resizeObserver, raf = 0, visible = true, activeChapter = -1, baseCameraDistance = 10;
 
   const gold = 0xc7a56a;
   const goldLight = 0xe8d2a6;
@@ -208,6 +208,12 @@ if (root) {
       const height = Math.max(1, canvas.clientHeight || innerHeight);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      baseCameraDistance = camera.aspect < 0.8 ? 7.8 / camera.aspect : 10;
+      const compact = camera.aspect < 0.8;
+      brand.position.x = compact ? 0.15 : 1.5;
+      productWorld.position.x = compact ? 0.15 : 1.35;
+      networkWorld.position.x = compact ? 0.15 : 1.35;
+      futureWorld.position.x = compact ? 0.15 : 1.45;
       camera.updateProjectionMatrix();
     };
     resizeObserver = new ResizeObserver(resize);
@@ -249,8 +255,8 @@ if (root) {
       const drift = Math.sin(phaseProgress * Math.PI) * 0.32;
       camera.position.x = Math.sin(p * Math.PI * 2) * 0.5;
       camera.position.y = Math.cos(p * Math.PI * 2) * 0.16;
-      camera.position.z = 10 - drift - Math.sin(p * Math.PI) * 0.55;
-      camera.lookAt(0.22, 0, 0);
+      camera.position.z = baseCameraDistance - drift - Math.sin(p * Math.PI) * 0.55;
+      camera.lookAt(camera.aspect < 0.8 ? 0 : 0.22, 0, 0);
       key.intensity = 105 + Math.sin(t * 1.2) * 12 + phase * 5;
       renderer.render(scene, camera);
     };

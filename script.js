@@ -35,7 +35,7 @@ if (themeToggleButtons.length) {
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(THEME_KEY, next);
       setThemeUI(next);
-      if (themeColorMeta) themeColorMeta.setAttribute('content', next === 'light' ? '#f8faff' : '#171b28');
+      if (themeColorMeta) themeColorMeta.setAttribute('content', next === 'light' ? '#f7f4ed' : '#080807');
     });
   });
 }
@@ -68,6 +68,8 @@ const closeMobileMenu = () => {
 if (menuBtn && navbar && navLinks) {
   menuBtn.setAttribute('aria-expanded', 'false');
   menuBtn.setAttribute('aria-label', 'Toggle navigation menu');
+  menuBtn.setAttribute('aria-controls', 'primary-navigation');
+  if (navLinks) navLinks.id = 'primary-navigation';
 
   menuBtn.addEventListener('click', () => {
     const isOpen = navbar.classList.toggle('active');

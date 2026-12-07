@@ -215,16 +215,14 @@ if (!root || !canvas) {
     const render = () => {
       clock += 0.006;
       const p = scrollState.progress;
+      animateStory(reducedMotion ? 0 : p);
       if (!reducedMotion) {
-        // Slow, deliberate camera drift; the sculpture itself barely moves.
-        portal.rotation.y = -0.12 + p * 0.22 + pointerX * 0.35;
-        portal.rotation.x = pointerY * 0.16;
-        portal.position.y = -0.04 + Math.sin(p * Math.PI) * 0.055;
-        camera.position.x += ((mobile ? 0.15 : 0.2) + pointerX * 0.8 - camera.position.x) * 0.018;
-        camera.position.y += (0.08 - pointerY * 0.6 - camera.position.y) * 0.018;
-        camera.position.z = 9.0 - p * 1.25 - Math.sin(p * Math.PI) * 0.35;
-        camera.lookAt(mobile ? 0.35 : 0.72, 0.05, 0);
-        portal.scale.setScalar((mobile ? 0.76 : 1) + Math.sin(p * Math.PI) * 0.018);
+        camera.position.x += ((mobile ? 0.08 : 0.2) + pointerX * 0.65 - camera.position.x) * 0.025;
+        camera.position.y += (0.06 - pointerY * 0.45 - camera.position.y) * 0.025;
+        camera.position.z = 8.8 - p * 0.9 - Math.sin(p * Math.PI) * 0.22;
+        camera.lookAt(mobile ? 0.35 : 0.85, 0.02, 0);
+        studio.rotation.y = pointerX * 0.16;
+        studio.rotation.x = pointerY * 0.08;
       }
       renderer.render(scene, camera);
     };

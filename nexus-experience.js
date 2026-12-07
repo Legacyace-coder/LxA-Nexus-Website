@@ -10,15 +10,69 @@ if (root) {
   const shots = [...root.querySelectorAll('.nexus-visual-shot')];
   const videos = shots.map((shot) => shot.querySelector('video')).filter(Boolean);
   const currentIndex = root.querySelector('.nexus-index-current');
+  const canvas = root.querySelector('.nexus-sequence-canvas');
+  const context = canvas?.getContext('2d', { alpha: false });
+  const sequenceImage = new Image();
+  const sequence = { loaded: false, frame: 0, cell: 384, columns: 11, rows: 11 };
   const scrollState = { progress: 0 };
   let activeChapter = -1;
   let visible = true;
+  let resizeObserver;
+
+  const resizeCanvas = () => {
+    if (!canvas || !context) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    renderFrame(sequence.frame);
+  };
+
+  const renderFrame = (frame) => {
+    if (!canvas || !context) return;
+    sequence.frame = Math.max(0, Math.min(120, Math.round(frame)));
+    const width = canvas.width;
+    const height = canvas.height;
+    context.fillStyle = '#080807';
+    context.fillRect(0, 0, width, height);
+    if (!sequence.loaded) return;
+
+    const mobile = window.matchMedia('(max-width: 760px)').matches;
+    const sideWidth = mobile ? width : width * 0.68;
+    const size = Math.min(height * (mobile ? 0.78 : 0.98), sideWidth);
+    const x = mobile ? (width - size) / 2 : width - size - width * 0.015;
+    const y = mobile ? height * 0.015 : (height - size) / 2;
+    const col = sequence.frame % sequence.columns;
+    const row = Math.floor(sequence.frame / sequence.columns);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(
+      sequenceImage,
+      col * sequence.cell, row * sequence.cell, sequence.cell, sequence.cell,
+      x, y, size, size
+    );
+  };
+
+  sequenceImage.onload = () => {
+    sequence.loaded = true;
+    renderFrame(sequence.frame);
+    if (canvas) canvas.closest('.nexus-visual-shot')?.classList.add('is-sequence-ready');
+  };
+  sequenceImage.onerror = () => {
+    canvas?.closest('.nexus-visual-shot')?.classList.add('is-sequence-error');
+  };
+  sequenceImage.src = 'assets/nexus/chapter-01-atlas.jpg';
+
+  if (canvas) {
+    resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
+    resizeCanvas();
+  }
 
   const activateChapter = (index) => {
     const next = Math.max(0, Math.min(chapters.length - 1, index));
     if (next === activeChapter) return;
     activeChapter = next;
-
     chapters.forEach((chapter, i) => chapter.classList.toggle('is-active', i === next));
     shots.forEach((shot, i) => shot.classList.toggle('is-active', i === next));
     if (currentIndex) currentIndex.textContent = String(next + 1).padStart(2, '0');
@@ -52,21 +106,26 @@ if (root) {
     }, { once: true });
   });
 
+  const updateExperience = () => {
+    const progress = Math.max(0, Math.min(1, scrollState.progress));
+    const index = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
+    activateChapter(index);
+    if (index === 0) renderFrame(progress * chapters.length * 120);
+  };
+
   activateChapter(0);
+  renderFrame(0);
 
   if (!reducedMotion) {
     gsap.to(scrollState, {
       progress: 1,
       ease: 'none',
-      onUpdate: () => {
-        const index = Math.min(chapters.length - 1, Math.floor(scrollState.progress * chapters.length));
-        activateChapter(index);
-      },
+      onUpdate: updateExperience,
       scrollTrigger: {
         trigger: root,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.55,
+        scrub: 0.35,
         invalidateOnRefresh: true
       }
     });
@@ -85,12 +144,11 @@ if (root) {
     observer.observe(root);
   } else {
     chapters.forEach((chapter) => chapter.classList.add('is-active'));
+    shots.forEach((shot, index) => shot.classList.toggle('is-active', index === 0));
   }
 
-  // Keep the opening frame available if autoplay is blocked by the browser.
-  const firstVideo = videos[0];
-  if (firstVideo && !reducedMotion) {
-    const playPromise = firstVideo.play();
-    if (playPromise?.catch) playPromise.catch(() => {});
-  }
+  window.addEventListener('pagehide', () => {
+    videos.forEach((video) => video.pause());
+    resizeObserver?.disconnect();
+  }, { once: true });
 }

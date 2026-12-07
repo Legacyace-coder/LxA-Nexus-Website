@@ -326,3 +326,28 @@
   .nexus-visual-shot video { transform: none; }
 }
 .nexus-webgl-fallback .nexus-visuals { position: absolute; min-height: 100%; }
+
+
+/* Chapter 1 — scroll-scrubbed JPEG atlas generated from the supplied PixVerse clip. */
+.nexus-sequence-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 78% 48%, rgba(181, 139, 66, .16), transparent 42%),
+    #080807;
+}
+.nexus-sequence-shot .nexus-visual-caption { z-index: 2; }
+.nexus-sequence-shot.is-sequence-error .nexus-sequence-canvas {
+  background:
+    radial-gradient(ellipse at 78% 48%, rgba(181, 139, 66, .2), transparent 42%),
+    #080807;
+}
+@media (max-width: 760px) {
+  .nexus-sequence-shot .nexus-visual-caption { bottom: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-sequence-canvas { display: none; }
+}

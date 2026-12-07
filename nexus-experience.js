@@ -224,7 +224,7 @@ if (!root || !canvas) {
       if (currentIndex) currentIndex.textContent = String(next + 1).padStart(2, '0');
       if (!reducedMotion) {
         const heading = chapters[next]?.querySelector('h1, h2');
-        if (heading) gsap.fromTo(heading, { y: 18, skewY: 1.5 }, { y: 0, skewY: 0, duration: 0.75, ease: 'power3.out', overwrite: true });
+        if (heading) gsap.fromTo(heading, { y: 18, skewY: 1.5 }, { y: 0, skewY: 0, duration: 0.48, ease: 'power3.out', overwrite: true });
       }
     };
 
@@ -240,7 +240,7 @@ if (!root || !canvas) {
           trigger: root,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.25,
+          scrub: 0.55,
           invalidateOnRefresh: true
         }
       });
@@ -259,12 +259,12 @@ if (!root || !canvas) {
       const p = scrollState.progress;
       if (!reducedMotion) {
         // Slow, deliberate camera drift; the sculpture itself barely moves.
-        portal.rotation.y = -0.12 + p * 0.16 + pointerX * 0.35;
+        portal.rotation.y = -0.12 + p * 0.22 + pointerX * 0.35;
         portal.rotation.x = pointerY * 0.16;
         portal.position.y = -0.04 + Math.sin(p * Math.PI) * 0.055;
         camera.position.x += ((mobile ? 0.15 : 0.2) + pointerX * 0.8 - camera.position.x) * 0.018;
         camera.position.y += (0.08 - pointerY * 0.6 - camera.position.y) * 0.018;
-        camera.position.z = 8.8 - Math.sin(p * Math.PI) * 0.42;
+        camera.position.z = 9.0 - p * 1.25 - Math.sin(p * Math.PI) * 0.35;
         camera.lookAt(mobile ? 0.35 : 0.72, 0.05, 0);
         portal.scale.setScalar((mobile ? 0.76 : 1) + Math.sin(p * Math.PI) * 0.018);
       }

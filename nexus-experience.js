@@ -106,9 +106,22 @@ if (root) {
       const maxHeight = 1.68;
       const width = Math.min(maxWidth, maxHeight * aspect);
       const height = width / aspect;
-      const artwork = new THREE.Mesh(new THREE.PlaneGeometry(width, height), logoMaterial);
-      artwork.position.set(0, 0, 0.125);
-      logoRig.add(artwork);
+      const artworkGeometry = new THREE.PlaneGeometry(width, height);
+
+      // Print the same mark on both faces so the logo remains readable
+      // throughout a complete 360-degree camera orbit.
+      const frontArtwork = new THREE.Mesh(artworkGeometry, logoMaterial);
+      frontArtwork.position.set(0, 0, 0.125);
+      logoRig.add(frontArtwork);
+
+      const reverseArtwork = new THREE.Mesh(
+        artworkGeometry,
+        logoMaterial.clone()
+      );
+      reverseArtwork.position.set(0, 0, -0.125);
+      reverseArtwork.rotation.y = Math.PI;
+      logoRig.add(reverseArtwork);
+
       root.classList.add('nexus-logo-ready');
     }, undefined, (error) => {
       root.classList.add('nexus-webgl-fallback');
@@ -170,7 +183,7 @@ if (root) {
         dust.rotation.y += elapsed * 0.006;
       }
 
-      const orbit = p * 1.82;
+      const orbit = p * Math.PI * 2;
       const pitch = Math.sin(p * Math.PI * 2) * 0.16;
       const radius = camera.aspect < 0.72 ? 9.5 : camera.aspect < 1 ? 8.8 : 8.15;
       const targetX = logoRig.position.x;

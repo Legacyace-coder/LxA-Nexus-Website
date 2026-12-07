@@ -50,11 +50,11 @@ if (root) {
     const plate = new THREE.Mesh(
       new THREE.CylinderGeometry(1.02, 1.02, 0.16, 112, 1, false),
       new THREE.MeshPhysicalMaterial({
-        color: 0x302619,
-        metalness: 0.86,
-        roughness: 0.27,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.2
+        color: 0x090909,
+        metalness: 0.62,
+        roughness: 0.32,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.24
       })
     );
     plate.rotation.x = Math.PI / 2;

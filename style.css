@@ -1863,14 +1863,6 @@ header.scrolled { padding: 10px clamp(20px, 4vw, 64px); }
 .home-intro { background: var(--bg-alt); }
 .training-showcase { background: var(--bg-alt); }
 .services, .testimonials, footer {
-  --bg-card: var(--card);
-  --line: var(--line);
-  --text: var(--text);
-  --text-dim: var(--text-dim);
-  --accent: var(--accent);
-  --accent-2: var(--accent-2);
-  --gold: var(--gold);
-  --surface-tint: var(--surface-tint);
   background: var(--bg-alt);
   color: var(--text);
 }

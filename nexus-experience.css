@@ -351,3 +351,132 @@
 @media (prefers-reduced-motion: reduce) {
   .nexus-sequence-canvas { display: none; }
 }
+
+
+/* Art-directed chapter composition v2 — no generic stock-video layer. */
+.nexus-experience {
+  height: 400vh;
+  background: #080807;
+}
+.nexus-stage {
+  min-height: 0;
+  background: #080807;
+}
+.nexus-visual-shot {
+  transform: none;
+  transition: opacity .85s cubic-bezier(.2,.7,.2,1), visibility .85s;
+  background: #080807;
+}
+.nexus-visual-shot.is-active { transform: none; }
+.nexus-visual-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.68) contrast(1.08) brightness(.48);
+  transform: scale(1.035);
+  transition: transform 9s cubic-bezier(.2,.7,.2,1), filter 1s ease;
+}
+.nexus-visual-shot.is-active .nexus-visual-image {
+  transform: scale(1.085);
+  filter: saturate(.78) contrast(1.08) brightness(.58);
+}
+.nexus-visual-shade {
+  background:
+    linear-gradient(90deg, rgba(8,8,7,.96) 0%, rgba(8,8,7,.84) 28%, rgba(8,8,7,.42) 62%, rgba(8,8,7,.12) 100%),
+    linear-gradient(0deg, rgba(8,8,7,.82) 0%, transparent 44%, rgba(8,8,7,.28) 100%);
+}
+.nexus-world-copy {
+  left: clamp(28px, 8.2vw, 132px);
+  width: min(570px, 43vw);
+  transform: translateY(-46%);
+}
+.nexus-chapter-copy h1,
+.nexus-chapter-copy h2 {
+  font-size: clamp(60px, 7.4vw, 112px);
+  letter-spacing: -.075em;
+  line-height: .91;
+}
+.nexus-chapter-copy p { max-width: 420px; }
+.nexus-world-index { right: clamp(26px, 4.5vw, 72px); }
+.nexus-world-bottom { bottom: 28px; }
+.nexus-sequence-canvas { background: #080807; }
+.nexus-sequence-shot .nexus-visual-caption { z-index: 2; }
+.nexus-visual-caption {
+  z-index: 2;
+  right: clamp(24px, 5vw, 78px);
+  bottom: 34px;
+}
+.nexus-world-grain { opacity: .055; }
+
+@media (min-width: 761px) {
+  .nexus-visual-shot:not(.nexus-sequence-shot) .nexus-visual-image {
+    left: 34%;
+    width: 66%;
+    object-position: center;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+  }
+  .nexus-visual-shade {
+    background:
+      linear-gradient(90deg, rgba(8,8,7,.98) 0%, rgba(8,8,7,.91) 26%, rgba(8,8,7,.48) 52%, rgba(8,8,7,.08) 100%),
+      linear-gradient(0deg, rgba(8,8,7,.62), transparent 35%, rgba(8,8,7,.24));
+  }
+}
+@media (max-width: 760px) {
+  .nexus-experience { height: 360vh; }
+  .nexus-stage { min-height: 0; }
+  .nexus-visual-image {
+    object-position: center 34%;
+    filter: saturate(.72) contrast(1.06) brightness(.40);
+  }
+  .nexus-visual-shot.is-active .nexus-visual-image {
+    filter: saturate(.76) contrast(1.06) brightness(.46);
+  }
+  .nexus-visual-shade {
+    background:
+      linear-gradient(0deg, rgba(8,8,7,.99) 0%, rgba(8,8,7,.92) 27%, rgba(8,8,7,.34) 62%, rgba(8,8,7,.2) 100%);
+  }
+  .nexus-world-copy {
+    left: 25px;
+    right: 25px;
+    bottom: 11%;
+    top: auto;
+    width: auto;
+    transform: none;
+  }
+  .nexus-chapter-copy h1,
+  .nexus-chapter-copy h2 {
+    font-size: clamp(54px, 13.8vw, 76px);
+    line-height: .94;
+    letter-spacing: -.07em;
+  }
+  .nexus-chapter-copy p {
+    max-width: 340px;
+    margin-top: 17px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .nexus-kicker { margin-bottom: 16px; font-size: 7px; }
+  .nexus-world-actions { margin-top: 18px; gap: 8px 18px; }
+  .nexus-world-link { padding: 10px 0; font-size: 11px; }
+  .nexus-world-note { font-size: 7px; }
+  .nexus-world-index { bottom: 84px; right: 25px; top: auto; }
+  .nexus-world-bottom { bottom: 22px; left: 25px; right: 25px; }
+  .nexus-scroll-line { width: 27vw; }
+  .nexus-visual-caption { right: 25px; bottom: 24px; font-size: 6px; }
+}
+@media (max-width: 390px) {
+  .nexus-world-copy { bottom: 10%; }
+  .nexus-chapter-copy h1,
+  .nexus-chapter-copy h2 { font-size: 52px; }
+  .nexus-chapter-copy p { max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-experience { height: auto; overflow: visible; }
+  .nexus-visual-shot,
+  .nexus-visual-image { transition: none; transform: none; }
+}

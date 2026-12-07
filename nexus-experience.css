@@ -545,3 +545,60 @@
   .nexus-stage { position: relative; min-height: 100svh; }
   .nexus-hero-bottom .nexus-scroll-line i { animation: none; }
 }
+
+
+/* Mobile legibility: separate the copy from the gold mark with a soft shadow field
+   and use a cooler platinum accent instead of competing champagne-gold lettering. */
+@media (max-width: 760px) {
+  .nexus-hero-copy {
+    isolation: isolate;
+    width: calc(100% - 52px);
+    left: 26px;
+    bottom: max(10%, 68px);
+  }
+  .nexus-hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -34px -26px -28px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 30% 58%,
+      rgba(5, 5, 5, .94) 0%,
+      rgba(5, 5, 5, .82) 42%,
+      rgba(5, 5, 5, .38) 72%,
+      transparent 100%);
+  }
+  .nexus-hero-copy .nexus-kicker {
+    color: #e4e5e3;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy h1 {
+    color: #fbfaf7;
+    text-shadow: 0 3px 24px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy h1 em {
+    color: #dce3e8;
+    text-shadow: 0 3px 24px rgba(0, 0, 0, .95);
+  }
+  .nexus-hero-copy p {
+    color: rgba(250, 249, 245, .9);
+    text-shadow: 0 2px 15px rgba(0, 0, 0, .95);
+  }
+  .nexus-hero-copy .nexus-world-link {
+    color: #fff;
+    border-bottom-color: rgba(220, 227, 232, .72);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+  }
+  .nexus-hero-copy .nexus-world-link span { color: #dce3e8; }
+  .nexus-hero-topline,
+  .nexus-hero-bottom {
+    color: rgba(246, 244, 237, .78);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+  }
+}
+
+@media (max-width: 390px) {
+  .nexus-hero-copy { bottom: max(9%, 62px); }
+  .nexus-hero-copy h1 { font-size: 52px; }
+  .nexus-hero-copy p { font-size: 12px; line-height: 1.72; }
+}

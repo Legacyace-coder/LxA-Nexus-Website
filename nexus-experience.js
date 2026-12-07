@@ -84,8 +84,8 @@ if (root) {
       logoMaterial.needsUpdate = true;
 
       const aspect = texture.image.width / texture.image.height;
-      const maxWidth = 1.88;
-      const maxHeight = 0.82;
+      const maxWidth = 1.98;
+      const maxHeight = 0.92;
       const width = Math.min(maxWidth, maxHeight * aspect);
       const height = width / aspect;
       const artworkGeometry = new THREE.PlaneGeometry(width, height);

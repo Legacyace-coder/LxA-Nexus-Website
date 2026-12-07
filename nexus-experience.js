@@ -77,18 +77,54 @@ if (!root || !canvas) {
       roughness: 0.34
     });
 
-    // Thick portal silhouette with a real opening through its centre.
+    // A doorway set into a monolithic architectural wall.
+    // The wall gives the portal scale, depth and a believable relationship to the floor.
     const outerWidth = 3.05;
     const outerHeight = 4.35;
     const innerWidth = 1.48;
     const innerHeight = 2.92;
+    const sceneX = mobile ? 0.48 : 1.72;
+
+    const wallShape = new THREE.Shape();
+    wallShape.moveTo(-4.25, -3.25);
+    wallShape.lineTo(-4.25, 3.25);
+    wallShape.lineTo(4.25, 3.25);
+    wallShape.lineTo(4.25, -3.25);
+    wallShape.closePath();
+    const wallOpening = new THREE.Path();
+    wallOpening.moveTo(-outerWidth / 2 - 0.04, -outerHeight / 2 - 0.04);
+    wallOpening.lineTo(outerWidth / 2 + 0.04, -outerHeight / 2 - 0.04);
+    wallOpening.lineTo(outerWidth / 2 + 0.04, outerHeight / 2 + 0.04);
+    wallOpening.lineTo(-outerWidth / 2 - 0.04, outerHeight / 2 + 0.04);
+    wallOpening.closePath();
+    wallShape.holes.push(wallOpening);
+
+    const architecturalWall = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(wallShape, {
+        depth: 0.38,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        bevelSize: 0.035,
+        bevelThickness: 0.035,
+        curveSegments: 2
+      }),
+      new THREE.MeshStandardMaterial({
+        color: 0x24221d,
+        metalness: 0.08,
+        roughness: 0.9
+      })
+    );
+    architecturalWall.position.set(sceneX, -0.02, -0.72);
+    architecturalWall.castShadow = true;
+    architecturalWall.receiveShadow = true;
+    scene.add(architecturalWall);
+
     const portalShape = new THREE.Shape();
     portalShape.moveTo(-outerWidth / 2, -outerHeight / 2);
     portalShape.lineTo(-outerWidth / 2, outerHeight / 2);
     portalShape.lineTo(outerWidth / 2, outerHeight / 2);
     portalShape.lineTo(outerWidth / 2, -outerHeight / 2);
     portalShape.closePath();
-
     const opening = new THREE.Path();
     opening.moveTo(-innerWidth / 2, -innerHeight / 2);
     opening.lineTo(innerWidth / 2, -innerHeight / 2);
@@ -107,33 +143,67 @@ if (!root || !canvas) {
       curveSegments: 12
     });
     portalGeometry.computeVertexNormals();
-
     const portal = new THREE.Mesh(portalGeometry, [stone, bronzeEdge]);
     portal.castShadow = true;
     portal.receiveShadow = true;
-    portal.position.set(mobile ? 0.48 : 1.72, -0.04, 0);
+    portal.position.set(sceneX, -0.04, -0.08);
     portal.rotation.y = -0.12;
     portal.scale.setScalar(mobile ? 0.76 : 1);
     scene.add(portal);
 
-    // A restrained architectural plinth grounds the sculpture in the space.
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(3.55, 0.12, 1.45),
-      new THREE.MeshStandardMaterial({ color: 0x171510, metalness: 0.22, roughness: 0.78 })
+    // A quiet, recessed passage beyond the opening creates real visual depth.
+    const passage = new THREE.Group();
+    const passageMaterial = new THREE.MeshStandardMaterial({
+      color: 0x514431,
+      roughness: 0.82,
+      metalness: 0.04
+    });
+    const passageSide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.9, 3.1), passageMaterial);
+    passageSide.position.set(-0.72, -0.02, -1.55);
+    passage.add(passageSide);
+    const passageSideRight = passageSide.clone();
+    passageSideRight.position.x = 0.72;
+    passage.add(passageSideRight);
+    const passageCeiling = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.1, 3.1), passageMaterial);
+    passageCeiling.position.set(0, 1.43, -1.55);
+    passage.add(passageCeiling);
+    const passageFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(1.48, 0.08, 3.1),
+      new THREE.MeshStandardMaterial({ color: 0x28231a, roughness: 0.94 })
     );
-    plinth.position.set(mobile ? 0.48 : 1.72, -2.27, 0.12);
-    plinth.receiveShadow = true;
-    plinth.castShadow = true;
-    scene.add(plinth);
+    passageFloor.position.set(0, -1.48, -1.55);
+    passage.add(passageFloor);
+    const endWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.35, 2.72),
+      new THREE.MeshStandardMaterial({ color: 0x79664a, roughness: 0.92 })
+    );
+    endWall.position.set(0, -0.02, -3.08);
+    passage.add(endWall);
+    passage.position.set(sceneX, -0.04, 0);
+    passage.rotation.y = -0.12;
+    passage.scale.setScalar(mobile ? 0.76 : 1);
+    scene.add(passage);
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: 0x090908, roughness: 0.94, metalness: 0.04 })
-    );
+    // A broad stone floor and a thin threshold anchor the architecture.
+    const floorMaterial = new THREE.MeshStandardMaterial({
+      color: 0x171510,
+      metalness: 0.06,
+      roughness: 0.92
+    });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), floorMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -2.34;
     ground.receiveShadow = true;
     scene.add(ground);
+
+    const threshold = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.09, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0x8b7046, metalness: 0.48, roughness: 0.48 })
+    );
+    threshold.position.set(sceneX, -2.27, 0.02);
+    threshold.castShadow = true;
+    threshold.receiveShadow = true;
+    scene.add(threshold);
 
     const resize = () => {
       const width = root.clientWidth;

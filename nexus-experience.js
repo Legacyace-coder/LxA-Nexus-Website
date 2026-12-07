@@ -44,48 +44,30 @@ if (root) {
     const logoRig = new THREE.Group();
     scene.add(logoRig);
 
-    // A restrained, beveled metal carrier gives the flat brand artwork real depth.
-    const plateShape = new THREE.Shape();
-    const w = 5.25, h = 2.18, r = 0.16;
-    plateShape.moveTo(-w / 2 + r, -h / 2);
-    plateShape.lineTo(w / 2 - r, -h / 2);
-    plateShape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-    plateShape.lineTo(w / 2, h / 2 - r);
-    plateShape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-    plateShape.lineTo(-w / 2 + r, h / 2);
-    plateShape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-    plateShape.lineTo(-w / 2, -h / 2 + r);
-    plateShape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-
-    const plateGeometry = new THREE.ExtrudeGeometry(plateShape, {
-      depth: 0.16,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.045,
-      bevelThickness: 0.045,
-      curveSegments: 8
-    });
-    plateGeometry.center();
-
+    // A circular, beveled medallion replaces the former rectangular carrier.
+    // Its cylinder axis is turned toward the camera so the logo spins like a coin.
     const plate = new THREE.Mesh(
-      plateGeometry,
+      new THREE.CylinderGeometry(1.72, 1.72, 0.2, 112, 1, false),
       new THREE.MeshPhysicalMaterial({
         color: 0x302619,
-        metalness: 0.82,
-        roughness: 0.29,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.22
+        metalness: 0.86,
+        roughness: 0.27,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.2
       })
     );
+    plate.rotation.x = Math.PI / 2;
     logoRig.add(plate);
 
-    const edge = new THREE.Mesh(
-      new THREE.BoxGeometry(5.18, 2.11, 0.012),
-      new THREE.MeshBasicMaterial({ color: 0x9b7845, transparent: true, opacity: 0.42 })
+    const goldRim = new THREE.Mesh(
+      new THREE.TorusGeometry(1.665, 0.025, 12, 112),
+      new THREE.MeshStandardMaterial({
+        color: 0xb18a4e,
+        metalness: 0.9,
+        roughness: 0.24
+      })
     );
-    edge.position.z = 0.105;
-    logoRig.add(edge);
+    logoRig.add(goldRim);
 
     const logoMaterial = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -102,8 +84,8 @@ if (root) {
       logoMaterial.needsUpdate = true;
 
       const aspect = texture.image.width / texture.image.height;
-      const maxWidth = 4.65;
-      const maxHeight = 1.68;
+      const maxWidth = 2.72;
+      const maxHeight = 1.28;
       const width = Math.min(maxWidth, maxHeight * aspect);
       const height = width / aspect;
       const artworkGeometry = new THREE.PlaneGeometry(width, height);
@@ -111,14 +93,14 @@ if (root) {
       // Print the same mark on both faces so the logo remains readable
       // throughout a complete 360-degree camera orbit.
       const frontArtwork = new THREE.Mesh(artworkGeometry, logoMaterial);
-      frontArtwork.position.set(0, 0, 0.125);
+      frontArtwork.position.set(0, 0, 0.108);
       logoRig.add(frontArtwork);
 
       const reverseArtwork = new THREE.Mesh(
         artworkGeometry,
         logoMaterial.clone()
       );
-      reverseArtwork.position.set(0, 0, -0.125);
+      reverseArtwork.position.set(0, 0, -0.108);
       reverseArtwork.rotation.y = Math.PI;
       logoRig.add(reverseArtwork);
 
@@ -177,7 +159,7 @@ if (root) {
 
       // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
       if (!reducedMotion) {
-        logoRig.rotation.y += elapsed * 0.105;
+        logoRig.rotation.y += elapsed * 0.52; // Continuous coin-like spin; never resets at the end of a cycle.
         logoRig.rotation.x = Math.sin(time * 0.00022) * 0.035;
         logoRig.rotation.z = Math.sin(time * 0.00016) * 0.012;
         dust.rotation.y += elapsed * 0.006;

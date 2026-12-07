@@ -48,20 +48,20 @@ if (root) {
     // A circular, beveled medallion replaces the former rectangular carrier.
     // Its cylinder axis is turned toward the camera so the logo spins like a coin.
     const plate = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.90, 0.90, 0.16, 112, 1, false),
+      new THREE.CylinderGeometry(1.02, 1.02, 0.16, 112, 1, false),
       new THREE.MeshPhysicalMaterial({
-        color: 0x302619,
-        metalness: 0.86,
-        roughness: 0.27,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.2
+        color: 0x090909,
+        metalness: 0.62,
+        roughness: 0.32,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.24
       })
     );
     plate.rotation.x = Math.PI / 2;
     logoRig.add(plate);
 
     const goldRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.865, 0.018, 12, 112),
+      new THREE.TorusGeometry(0.985, 0.018, 12, 112),
       new THREE.MeshStandardMaterial({
         color: 0xb18a4e,
         metalness: 0.9,
@@ -85,8 +85,8 @@ if (root) {
       logoMaterial.needsUpdate = true;
 
       const aspect = texture.image.width / texture.image.height;
-      const maxWidth = 1.98;
-      const maxHeight = 0.92;
+      const maxWidth = 2.18;
+      const maxHeight = 1.01;
       const width = Math.min(maxWidth, maxHeight * aspect);
       const height = width / aspect;
       const artworkGeometry = new THREE.PlaneGeometry(width, height);

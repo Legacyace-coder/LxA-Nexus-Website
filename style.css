@@ -1,19 +1,19 @@
 :root {
   /* Brand */
-  --black: #171b28;
-  --surface: #1d2332;
-  --card: #252c3d;
+  --black: #080807;
+  --surface: #11110e;
+  --card: #191711;
 
   /* Primary */
-  --gold: #8eaeff;
-  --gold-light: #a7c3ff;
+  --gold: #b9955c;
+  --gold-light: #dfc48f;
 
   /* Text */
   --white: #FFFFFF;
   --gray: #bec8dc;
 
   /* Accent */
-  --blue: #8eaeff;
+  --blue: #b9955c;
   --success: #22C55E;
   --danger: #EF4444;
 
@@ -26,7 +26,7 @@
   --text-dim: var(--gray);
   --accent: var(--gold);
   --accent-2: var(--blue);
-  --header-bg: rgba(23,27,40,0.90);
+  --header-bg: rgba(8,8,7,0.92);
   --surface-tint: rgba(255,255,255,0.03);
 
   --font-display: 'Space Grotesk', sans-serif;
@@ -36,17 +36,17 @@
 
 /* Light mode overrides */
 [data-theme="light"] {
-  --bg: #f8faff;
-  --bg-alt: #eef3ff;
+  --bg: #f4f0e8;
+  --bg-alt: #eae4d8;
   --bg-card: #FFFFFF;
   --line: rgba(0,0,0,0.1);
-  --text: #20283a;
-  --text-dim: #536179;
-  --header-bg: rgba(248,250,255,0.92);
+  --text: #242018;
+  --text-dim: #6d6659;
+  --header-bg: rgba(244,240,232,0.94);
   --surface-tint: rgba(0,0,0,0.03);
-  --gold: #2854cc;
-  --gold-light: #5c82f7;
-  --blue: #2854cc;
+  --gold: #8a6a37;
+  --gold-light: #b18b4d;
+  --blue: #8a6a37;
 }
 
 /* Swap logo artwork between themes — the dark-mode mark uses light/gold

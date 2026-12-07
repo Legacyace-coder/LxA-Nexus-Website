@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTr
 
 gsap.registerPlugin(ScrollTrigger);
 
-const root = document.querySelector('.nexus-experience');
+const root = document.querySelector('.nexus-experience, .nexus-global-experience');
+const isGlobalBackground = Boolean(root?.classList.contains('nexus-global-experience'));
 if (root) {
   const canvas = root.querySelector('.nexus-sequence-canvas');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,8 +171,9 @@ if (root) {
       const mobile = width < 760;
       camera.fov = mobile ? 37 : 31;
       camera.position.z = mobile ? 9.5 : 8.2;
-      logoRig.position.x = mobile ? 0 : 1.45;
-      logoRig.position.y = mobile ? 0.72 : 0.05;
+      logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
+      logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 0.72 : 0.05);
+      if (isGlobalBackground) camera.position.z = mobile ? 10.8 : 9.8;
       camera.updateProjectionMatrix();
     };
     resizeObserver = new ResizeObserver(resize);
@@ -215,7 +217,7 @@ if (root) {
     }, { threshold: 0 });
     visibilityObserver.observe(root);
 
-    if (!reducedMotion) {
+    if (!reducedMotion && !isGlobalBackground) {
       gsap.to(scrollState, {
         progress: 1,
         ease: 'none',

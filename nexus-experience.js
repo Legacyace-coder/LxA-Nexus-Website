@@ -43,98 +43,178 @@ if (!root || !canvas) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
-    scene.add(new THREE.AmbientLight(0xc8a66d, 0.72));
-    const keyLight = new THREE.PointLight(0xffd99a, 34, 24);
-    keyLight.position.set(3.5, 3.2, 4.5);
+    // A single, physically grounded architectural sculpture.
+    // The object is designed as a crafted bronze portal, not a floating sci-fi mechanism.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = 1.05;
+
+    scene.add(new THREE.HemisphereLight(0xe7dfcf, 0x28231b, 1.55));
+
+    const keyLight = new THREE.DirectionalLight(0xffe0ad, 3.1);
+    keyLight.position.set(-3.8, 6.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+    keyLight.shadow.camera.left = -7;
+    keyLight.shadow.camera.right = 7;
+    keyLight.shadow.camera.top = 7;
+    keyLight.shadow.camera.bottom = -7;
+    keyLight.shadow.bias = -0.00025;
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x80643a, 24, 22);
-    rimLight.position.set(-4, -2, -1);
-    scene.add(rimLight);
 
-    const gold = new THREE.MeshStandardMaterial({
-      color: 0xb9955c, metalness: 0.88, roughness: 0.24
+    const softFill = new THREE.DirectionalLight(0x9d8765, 1.15);
+    softFill.position.set(4, 1.5, -4);
+    scene.add(softFill);
+
+    const stone = new THREE.MeshStandardMaterial({
+      color: 0x38332a,
+      metalness: 0.32,
+      roughness: 0.62
     });
-    const paleGold = new THREE.MeshStandardMaterial({
-      color: 0xe1c58e, metalness: 0.76, roughness: 0.3
-    });
-    const darkGold = new THREE.MeshStandardMaterial({
-      color: 0x554126, metalness: 0.82, roughness: 0.38
-    });
-    const wireGold = new THREE.MeshBasicMaterial({
-      color: 0xc7a66b, wireframe: true, transparent: true, opacity: 0.78
+    const bronzeEdge = new THREE.MeshStandardMaterial({
+      color: 0xb08a50,
+      metalness: 0.78,
+      roughness: 0.34
     });
 
-    const world = new THREE.Group();
-    const core = new THREE.Group();
-    const architecture = new THREE.Group();
-    const fragments = new THREE.Group();
-    world.add(core, architecture, fragments);
-    scene.add(world);
+    // Thick portal silhouette with a real opening through its centre.
+    const outerWidth = 3.05;
+    const outerHeight = 4.35;
+    const innerWidth = 1.48;
+    const innerHeight = 2.92;
+    const portalShape = new THREE.Shape();
+    portalShape.moveTo(-outerWidth / 2, -outerHeight / 2);
+    portalShape.lineTo(-outerWidth / 2, outerHeight / 2);
+    portalShape.lineTo(outerWidth / 2, outerHeight / 2);
+    portalShape.lineTo(outerWidth / 2, -outerHeight / 2);
+    portalShape.closePath();
 
-    // The central object: a suspended, machined metallic nucleus.
-    [1.18, 1.48, 1.82].forEach((radius, index) => {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, index === 1 ? 0.012 : 0.018, 8, 160),
-        index === 1 ? paleGold : gold
-      );
-      ring.rotation.set(index * 0.46, index * 0.7, index * 0.28);
-      core.add(ring);
+    const opening = new THREE.Path();
+    opening.moveTo(-innerWidth / 2, -innerHeight / 2);
+    opening.lineTo(innerWidth / 2, -innerHeight / 2);
+    opening.lineTo(innerWidth / 2, innerHeight / 2);
+    opening.lineTo(-innerWidth / 2, innerHeight / 2);
+    opening.closePath();
+    portalShape.holes.push(opening);
+
+    const portalGeometry = new THREE.ExtrudeGeometry(portalShape, {
+      depth: 0.52,
+      bevelEnabled: true,
+      bevelSegments: 5,
+      steps: 1,
+      bevelSize: 0.075,
+      bevelThickness: 0.075,
+      curveSegments: 12
     });
-    const nucleus = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1), wireGold);
-    core.add(nucleus);
-    const innerCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), paleGold);
-    core.add(innerCore);
+    portalGeometry.computeVertexNormals();
 
-    // Nested architectural portals create the monumental corridor.
-    for (let i = 0; i < 5; i += 1) {
-      const width = 2.45 + i * 0.48;
-      const height = 3.05 + i * 0.58;
-      const depth = -i * 0.72;
-      const frame = new THREE.Group();
-      const beam = new THREE.BoxGeometry(0.026, 0.026, 0.026);
-      const points = [
-        [0, height / 2, depth, width, 0.025, 0.025],
-        [0, -height / 2, depth, width, 0.025, 0.025],
-        [-width / 2, 0, depth, 0.025, height, 0.025],
-        [width / 2, 0, depth, 0.025, height, 0.025]
-      ];
-      points.forEach(([x, y, z, sx, sy, sz], j) => {
-        const bar = new THREE.Mesh(beam, j === 0 ? paleGold : darkGold);
-        bar.position.set(x, y, z);
-        bar.scale.set(sx / 0.026, sy / 0.026, sz / 0.026);
-        frame.add(bar);
-      });
-      architecture.add(frame);
-    }
+    const portal = new THREE.Mesh(portalGeometry, [stone, bronzeEdge]);
+    portal.castShadow = true;
+    portal.receiveShadow = true;
+    portal.position.set(mobile ? 0.48 : 1.72, -0.04, 0);
+    portal.rotation.y = -0.12;
+    portal.scale.setScalar(mobile ? 0.76 : 1);
+    scene.add(portal);
 
-    // Floating fragments become a kinetic, reconfigurable constellation.
-    const fragmentGeometry = new THREE.BoxGeometry(0.075, 0.075, 0.075);
-    const fragmentCount = mobile ? 22 : 38;
-    for (let i = 0; i < fragmentCount; i += 1) {
-      const mesh = new THREE.Mesh(fragmentGeometry, i % 4 === 0 ? paleGold : (i % 3 === 0 ? darkGold : gold));
-      const angle = (i / fragmentCount) * Math.PI * 2;
-      const radius = 2.05 + (i % 5) * 0.18;
-      mesh.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.7) * 1.4, Math.sin(angle) * 1.2);
-      mesh.rotation.set(angle * 0.7, angle, 0);
-      mesh.userData.baseY = mesh.position.y;
-      fragments.add(mesh);
-    }
-
-    const particleCount = mobile ? 420 : 900;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i += 1) {
-      particlePositions[i * 3] = (Math.random() - 0.5) * 14;
-      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 12;
-    }
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    const particles = new THREE.Points(
-      particleGeometry,
-      new THREE.PointsMaterial({ color: 0xb99a62, size: 0.012, transparent: true, opacity: 0.65 })
+    // A restrained architectural plinth grounds the sculpture in the space.
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(3.55, 0.12, 1.45),
+      new THREE.MeshStandardMaterial({ color: 0x171510, metalness: 0.22, roughness: 0.78 })
     );
-    scene.add(particles);
+    plinth.position.set(mobile ? 0.48 : 1.72, -2.27, 0.12);
+    plinth.receiveShadow = true;
+    plinth.castShadow = true;
+    scene.add(plinth);
 
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({ color: 0x090908, roughness: 0.94, metalness: 0.04 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -2.34;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const resize = () => {
+      const width = root.clientWidth;
+      const height = window.innerHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const setChapter = (index) => {
+      const next = Math.max(0, Math.min(chapters.length - 1, index));
+      if (next === activeChapter) return;
+      activeChapter = next;
+      chapters.forEach((chapter, i) => chapter.classList.toggle('is-active', i === next));
+      if (currentIndex) currentIndex.textContent = String(next + 1).padStart(2, '0');
+      if (!reducedMotion) {
+        const heading = chapters[next]?.querySelector('h1, h2');
+        if (heading) gsap.fromTo(heading, { y: 18, skewY: 1.5 }, { y: 0, skewY: 0, duration: 0.75, ease: 'power3.out', overwrite: true });
+      }
+    };
+
+    if (!reducedMotion) {
+      gsap.to(scrollState, {
+        progress: 1,
+        ease: 'none',
+        onUpdate: () => {
+          const index = Math.min(3, Math.floor(scrollState.progress * 4));
+          setChapter(index);
+        },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.25,
+          invalidateOnRefresh: true
+        }
+      });
+
+      window.addEventListener('pointermove', (event) => {
+        pointerX = (event.clientX / window.innerWidth - 0.5) * 0.18;
+        pointerY = (event.clientY / window.innerHeight - 0.5) * 0.12;
+      }, { passive: true });
+    } else {
+      chapters.forEach((chapter) => chapter.classList.add('is-active'));
+    }
+
+    let clock = 0;
+    const render = () => {
+      clock += 0.006;
+      const p = scrollState.progress;
+      if (!reducedMotion) {
+        // Slow, deliberate camera drift; the sculpture itself barely moves.
+        portal.rotation.y = -0.12 + p * 0.16 + pointerX * 0.35;
+        portal.rotation.x = pointerY * 0.16;
+        portal.position.y = -0.04 + Math.sin(p * Math.PI) * 0.055;
+        camera.position.x += ((mobile ? 0.15 : 0.2) + pointerX * 0.8 - camera.position.x) * 0.018;
+        camera.position.y += (0.08 - pointerY * 0.6 - camera.position.y) * 0.018;
+        camera.position.z = 8.8 - Math.sin(p * Math.PI) * 0.42;
+        camera.lookAt(mobile ? 0.35 : 0.72, 0.05, 0);
+        portal.scale.setScalar((mobile ? 0.76 : 1) + Math.sin(p * Math.PI) * 0.018);
+      }
+      renderer.render(scene, camera);
+    };
+
+    if (reducedMotion) {
+      render();
+    } else {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        renderer.setAnimationLoop(visible ? render : null);
+      }, { threshold: 0 });
+      observer.observe(root);
+      renderer.setAnimationLoop(render);
+    }
+
+    root.classList.add('nexus-world-ready');
+  }
+}
     const resize = () => {
       const width = root.clientWidth;
       const height = window.innerHeight;

@@ -1,0 +1,226 @@
+/* LxA Nexus immersive homepage — scoped scene system */
+.nexus-experience {
+  --nexus-ink: #080807;
+  --nexus-gold: #c3a36b;
+  --nexus-gold-soft: #e0c58f;
+  --nexus-muted: rgba(241, 235, 222, .64);
+  position: relative;
+  isolation: isolate;
+  height: 500vh;
+  background: var(--nexus-ink);
+  color: #f5f0e6;
+  overflow: clip;
+}
+.nexus-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 67% 46%, rgba(145, 112, 57, .13), transparent 37%),
+    radial-gradient(ellipse at 16% 80%, rgba(93, 72, 39, .12), transparent 32%),
+    #080807;
+}
+.nexus-world-canvas,
+.nexus-world-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nexus-world-canvas { z-index: 0; display: block; }
+.nexus-world-grain {
+  z-index: 1;
+  pointer-events: none;
+  opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+}
+.nexus-world-topline,
+.nexus-world-bottom {
+  position: absolute;
+  z-index: 3;
+  left: clamp(22px, 5.3vw, 84px);
+  right: clamp(22px, 5.3vw, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(235, 222, 195, .65);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .22em;
+}
+.nexus-world-topline { top: clamp(92px, 12vh, 126px); }
+.nexus-world-coordinate { color: rgba(235, 222, 195, .38); }
+.nexus-world-copy {
+  position: absolute;
+  z-index: 2;
+  left: clamp(24px, 10.5vw, 168px);
+  top: 50%;
+  width: min(510px, 44vw);
+  transform: translateY(-43%);
+  pointer-events: none;
+}
+.nexus-chapter-copy {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity .65s ease, transform .8s cubic-bezier(.2,.7,.2,1), visibility .65s;
+}
+.nexus-chapter-copy.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+}
+.nexus-kicker {
+  display: block;
+  margin-bottom: 27px;
+  color: var(--nexus-gold-soft);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+.nexus-chapter-copy h1,
+.nexus-chapter-copy h2 {
+  max-width: 650px;
+  color: #f4efe5;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(58px, 8.2vw, 124px);
+  font-weight: 500;
+  letter-spacing: -.085em;
+  line-height: .86;
+}
+.nexus-chapter-copy h1 em,
+.nexus-chapter-copy h2 em {
+  color: var(--nexus-gold-soft);
+  font-style: normal;
+}
+.nexus-chapter-copy p {
+  max-width: 390px;
+  margin-top: 28px;
+  color: var(--nexus-muted);
+  font-size: clamp(13px, 1.12vw, 15px);
+  line-height: 1.85;
+}
+.nexus-world-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 36px;
+  pointer-events: auto;
+}
+.nexus-world-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(195, 163, 107, .65);
+  color: #f3ead8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  transition: gap .25s ease, color .25s ease;
+}
+.nexus-world-link:hover { gap: 34px; color: var(--nexus-gold-soft); }
+.nexus-world-link span { color: var(--nexus-gold-soft); font-size: 17px; }
+.nexus-world-note {
+  color: rgba(235, 222, 195, .4);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+.nexus-world-index {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: clamp(24px, 5.3vw, 84px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transform: translateY(-50%);
+  color: rgba(235, 222, 195, .35);
+  font-size: 9px;
+  letter-spacing: .15em;
+}
+.nexus-world-index .nexus-index-current { color: var(--nexus-gold-soft); font-size: 13px; }
+.nexus-world-index i { display: block; width: 38px; height: 1px; background: rgba(195, 163, 107, .5); }
+.nexus-world-bottom { bottom: 30px; }
+.nexus-scroll-line { position: relative; width: min(23vw, 260px); height: 1px; background: rgba(235, 222, 195, .2); }
+.nexus-scroll-line i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 25%;
+  background: var(--nexus-gold);
+  transform-origin: left center;
+  animation: nexus-scroll-pulse 1.8s ease-in-out infinite;
+}
+.nexus-world-bottom-right { color: rgba(235, 222, 195, .36); }
+.nexus-scroll-track { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.nexus-scroll-step { height: 25%; }
+.nexus-no-script {
+  position: absolute;
+  z-index: 5;
+  right: 24px;
+  bottom: 68px;
+  max-width: 360px;
+  color: #e9dfcb;
+  font-size: 13px;
+}
+.nexus-no-script a { color: var(--nexus-gold-soft); text-decoration: underline; }
+@keyframes nexus-scroll-pulse {
+  0%, 100% { transform: translateX(0) scaleX(.55); opacity: .55; }
+  50% { transform: translateX(85%) scaleX(1); opacity: 1; }
+}
+@media (max-width: 760px) {
+  .nexus-experience { height: 440vh; }
+  .nexus-stage { min-height: 590px; }
+  .nexus-world-topline { top: 91px; font-size: 8px; }
+  .nexus-world-coordinate { display: none; }
+  .nexus-world-copy {
+    top: auto;
+    bottom: 17%;
+    left: 25px;
+    width: min(78vw, 440px);
+    transform: none;
+  }
+  .nexus-chapter-copy h1,
+  .nexus-chapter-copy h2 { font-size: clamp(58px, 15vw, 94px); }
+  .nexus-chapter-copy p { max-width: 330px; margin-top: 20px; font-size: 13px; }
+  .nexus-kicker { margin-bottom: 20px; font-size: 8px; }
+  .nexus-world-actions { gap: 12px 20px; margin-top: 24px; }
+  .nexus-world-note { width: 100%; }
+  .nexus-world-index { top: auto; right: 25px; bottom: 105px; transform: none; }
+  .nexus-world-bottom { bottom: 24px; }
+  .nexus-world-bottom-right { display: none; }
+  .nexus-scroll-line { width: 32vw; }
+}
+@media (max-width: 390px) {
+  .nexus-chapter-copy h1,
+  .nexus-chapter-copy h2 { font-size: 56px; }
+  .nexus-world-copy { width: calc(100% - 50px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-experience { height: auto; overflow: visible; }
+  .nexus-stage { position: relative; height: auto; min-height: 0; padding: 112px 25px 56px; }
+  .nexus-world-canvas, .nexus-world-grain, .nexus-world-index, .nexus-world-bottom, .nexus-scroll-track { display: none; }
+  .nexus-world-topline { top: 34px; left: 25px; right: 25px; }
+  .nexus-world-copy { position: relative; top: auto; left: auto; width: 100%; transform: none; }
+  .nexus-chapter-copy,
+  .nexus-chapter-copy.is-active {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    margin-bottom: 64px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .nexus-chapter-copy h1, .nexus-chapter-copy h2 { font-size: clamp(54px, 12vw, 88px); }
+  .nexus-world-actions { pointer-events: auto; }
+}

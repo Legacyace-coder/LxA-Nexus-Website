@@ -224,3 +224,32 @@
   .nexus-chapter-copy h1, .nexus-chapter-copy h2 { font-size: clamp(54px, 12vw, 88px); }
   .nexus-world-actions { pointer-events: auto; }
 }
+
+/* Graceful layout when WebGL is unavailable. */
+.nexus-webgl-fallback { height: auto; overflow: visible; }
+.nexus-webgl-fallback .nexus-stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding: 112px clamp(25px, 8vw, 100px) 64px;
+}
+.nexus-webgl-fallback .nexus-world-canvas,
+.nexus-webgl-fallback .nexus-world-index,
+.nexus-webgl-fallback .nexus-world-bottom,
+.nexus-webgl-fallback .nexus-scroll-track { display: none; }
+.nexus-webgl-fallback .nexus-world-copy {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  transform: none;
+}
+.nexus-webgl-fallback .nexus-chapter-copy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin-bottom: 64px;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}

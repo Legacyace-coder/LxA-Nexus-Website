@@ -67,44 +67,72 @@ if (root) {
       toneMapped: false
     }));
     medallionShadow.position.set(0.09, -0.13, -0.22);
-    medallionShadow.scale.set(2.12, 2.12, 1);
+    medallionShadow.scale.set(2.05, 1.28, 1);
     logoRig.add(medallionShadow);
 
+    // The plaque follows the logo's wide silhouette, with a restrained rounded
+    // edge and a fine metallic contour instead of a large circular carrier.
+    const plaqueShape = new THREE.Shape();
+    const plaqueWidth = 1.54;
+    const plaqueHeight = 0.78;
+    const corner = 0.15;
+    const halfW = plaqueWidth / 2;
+    const halfH = plaqueHeight / 2;
+    plaqueShape.moveTo(-halfW + corner, -halfH);
+    plaqueShape.lineTo(halfW - corner, -halfH);
+    plaqueShape.quadraticCurveTo(halfW, -halfH, halfW, -halfH + corner);
+    plaqueShape.lineTo(halfW, halfH - corner);
+    plaqueShape.quadraticCurveTo(halfW, halfH, halfW - corner, halfH);
+    plaqueShape.lineTo(-halfW + corner, halfH);
+    plaqueShape.quadraticCurveTo(-halfW, halfH, -halfW, halfH - corner);
+    plaqueShape.lineTo(-halfW, -halfH + corner);
+    plaqueShape.quadraticCurveTo(-halfW, -halfH, -halfW + corner, -halfH);
+
     const plate = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.79, 0.79, 0.13, 112, 1, false),
+      new THREE.ExtrudeGeometry(plaqueShape, {
+        depth: 0.1,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.018,
+        bevelThickness: 0.018,
+        curveSegments: 16
+      }),
       new THREE.MeshPhysicalMaterial({
         color: 0x090909,
         metalness: 0.68,
         roughness: 0.29,
-        clearcoat: 0.88,
-        clearcoatRoughness: 0.2
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.19
       })
     );
-    plate.rotation.x = Math.PI / 2;
+    plate.position.z = -0.05;
     logoRig.add(plate);
 
-    const goldRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.765, 0.014, 12, 112),
-      new THREE.MeshStandardMaterial({
-        color: 0xb9955d,
-        metalness: 0.94,
-        roughness: 0.2
-      })
+    const plaqueOutlinePoints = plaqueShape.getPoints(64);
+    const plaqueOutlineCurve = new THREE.CatmullRomCurve3(
+      plaqueOutlinePoints.map((point) => new THREE.Vector3(point.x, point.y, 0)),
+      true
     );
-    logoRig.add(goldRim);
+    const goldRimMaterial = new THREE.MeshStandardMaterial({
+      color: 0xb9955d,
+      metalness: 0.95,
+      roughness: 0.2
+    });
+    const frontRim = new THREE.Mesh(
+      new THREE.TubeGeometry(plaqueOutlineCurve, 160, 0.007, 8, true),
+      goldRimMaterial
+    );
+    frontRim.position.z = 0.071;
+    logoRig.add(frontRim);
 
-    const innerRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.735, 0.004, 8, 112),
-      new THREE.MeshStandardMaterial({
-        color: 0x5f4828,
-        metalness: 0.86,
-        roughness: 0.3,
-        transparent: true,
-        opacity: 0.72
-      })
+    const backRim = new THREE.Mesh(
+      new THREE.TubeGeometry(plaqueOutlineCurve, 160, 0.007, 8, true),
+      goldRimMaterial
     );
-    innerRim.position.z = 0.006;
-    logoRig.add(innerRim);
+    backRim.position.z = -0.071;
+    backRim.rotation.y = Math.PI;
+    logoRig.add(backRim);
 
     const logoMaterial = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -130,14 +158,14 @@ if (root) {
       // Print the same mark on both faces so the logo remains readable
       // throughout a complete 360-degree camera orbit.
       const frontArtwork = new THREE.Mesh(artworkGeometry, logoMaterial);
-      frontArtwork.position.set(0, 0, 0.071);
+      frontArtwork.position.set(0, 0, 0.076);
       logoRig.add(frontArtwork);
 
       const reverseArtwork = new THREE.Mesh(
         artworkGeometry,
         logoMaterial.clone()
       );
-      reverseArtwork.position.set(0, 0, -0.071);
+      reverseArtwork.position.set(0, 0, -0.076);
       reverseArtwork.rotation.y = Math.PI;
       logoRig.add(reverseArtwork);
 

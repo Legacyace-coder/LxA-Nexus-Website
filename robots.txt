@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Replace with your actual live domain once you have one
-Sitemap: https://legacyace-coder.github.io/LxA-Nexus-Website/sitemap.xml
+Sitemap: https://lxa-nexus-website.vercel.app/sitemap.xml

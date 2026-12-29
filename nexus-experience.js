@@ -69,6 +69,10 @@ if (root) {
     logoShadow.scale.set(2.7, 1.45, 1);
     logoRig.add(logoShadow);
 
+    let particlePositionAttribute = null;
+    let particleBasePositions = null;
+    let particleScatterPositions = null;
+
     // The logo is rebuilt from its own alpha silhouette as a volumetric point
     // cloud. This keeps the actual LxA artwork recognizable while giving it
     // the airy, continuously rotating particle treatment from the reference.
@@ -117,6 +121,20 @@ if (root) {
       particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       particleGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       particleGeometry.computeBoundingSphere();
+
+      particlePositionAttribute = particleGeometry.getAttribute('position');
+      particleBasePositions = particlePositionAttribute.array.slice();
+      particleScatterPositions = new Float32Array(particleBasePositions.length);
+      for (let i = 0; i < particleBasePositions.length; i += 3) {
+        const dx = random(-1, 1);
+        const dy = random(-1, 1);
+        const dz = random(-1, 1);
+        const length = Math.max(0.001, Math.hypot(dx, dy, dz));
+        const distance = random(1.15, 3.35);
+        particleScatterPositions[i] = particleBasePositions[i] + (dx / length) * distance;
+        particleScatterPositions[i + 1] = particleBasePositions[i + 1] + (dy / length) * distance;
+        particleScatterPositions[i + 2] = particleBasePositions[i + 2] + (dz / length) * distance;
+      }
 
       const particleLogo = new THREE.Points(
         particleGeometry,
@@ -217,6 +235,30 @@ if (root) {
       const elapsed = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
       lastTime = time;
       const p = scrollState.progress;
+
+      // Scroll choreography: the mark disperses, reforms, then repeats at later
+      // story beats. Smooth ramps keep the motion tied to scroll without popping.
+      const smoothStep = (value) => {
+        const t = THREE.MathUtils.clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const burst = (progress, start, peak, end) => progress < start || progress > end
+        ? 0
+        : progress <= peak
+          ? smoothStep((progress - start) / (peak - start))
+          : 1 - smoothStep((progress - peak) / (end - peak));
+      const scatterAmount = Math.max(
+        burst(p, 0.10, 0.20, 0.31),
+        burst(p, 0.39, 0.50, 0.62),
+        burst(p, 0.70, 0.81, 0.93)
+      );
+      if (particlePositionAttribute && particleBasePositions && particleScatterPositions) {
+        const current = particlePositionAttribute.array;
+        for (let i = 0; i < current.length; i++) {
+          current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
+        }
+        particlePositionAttribute.needsUpdate = true;
+      }
 
       // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
       if (!reducedMotion) {

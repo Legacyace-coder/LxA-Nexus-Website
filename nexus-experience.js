@@ -238,22 +238,20 @@ if (root) {
       lastTime = time;
       const p = scrollState.progress;
 
-      // Scroll choreography: the mark disperses, reforms, then repeats at later
-      // story beats. Smooth ramps keep the motion tied to scroll without popping.
+      // One scroll-driven scatter and regroup sequence across the full page.
+      // The logo disperses once, then reforms and stays assembled.
       const smoothStep = (value) => {
         const t = THREE.MathUtils.clamp(value, 0, 1);
         return t * t * (3 - 2 * t);
       };
-      const burst = (progress, start, peak, end) => progress < start || progress > end
+      const start = 0.14;
+      const peak = 0.48;
+      const end = 0.82;
+      const scatterAmount = p < start || p > end
         ? 0
-        : progress <= peak
-          ? smoothStep((progress - start) / (peak - start))
-          : 1 - smoothStep((progress - peak) / (end - peak));
-      const scatterAmount = Math.max(
-        burst(p, 0.10, 0.20, 0.31),
-        burst(p, 0.39, 0.50, 0.62),
-        burst(p, 0.70, 0.81, 0.93)
-      );
+        : p <= peak
+          ? smoothStep((p - start) / (peak - start))
+          : 1 - smoothStep((p - peak) / (end - peak));
       if (particlePositionAttribute && particleBasePositions && particleScatterPositions) {
         const current = particlePositionAttribute.array;
         for (let i = 0; i < current.length; i++) {

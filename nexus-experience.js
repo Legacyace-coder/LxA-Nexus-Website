@@ -121,6 +121,8 @@ if (root) {
       particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       particleGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       particleGeometry.computeBoundingSphere();
+      // Include the full dispersed range so Three.js never culls particles mid-transition.
+      particleGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 5.5);
 
       particlePositionAttribute = particleGeometry.getAttribute('position');
       particleBasePositions = particlePositionAttribute.array.slice();

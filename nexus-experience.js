@@ -45,134 +45,97 @@ if (root) {
     const logoRig = new THREE.Group();
     scene.add(logoRig);
 
-    // A compact, precision-finished medallion keeps the brand mark as the hero.
-    // A camera-facing soft shadow gives the coin believable depth without a hard halo.
+    // A soft, camera-facing shadow anchors the floating particle mark.
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
     const shadowContext = shadowCanvas.getContext('2d');
-    const shadowGradient = shadowContext.createRadialGradient(128, 128, 28, 128, 128, 126);
-    shadowGradient.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
-    shadowGradient.addColorStop(0.42, 'rgba(0, 0, 0, 0.28)');
-    shadowGradient.addColorStop(0.72, 'rgba(0, 0, 0, 0.09)');
+    const shadowGradient = shadowContext.createRadialGradient(128, 128, 24, 128, 128, 126);
+    shadowGradient.addColorStop(0, 'rgba(0, 0, 0, 0.44)');
+    shadowGradient.addColorStop(0.48, 'rgba(0, 0, 0, 0.2)');
     shadowGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
     shadowContext.fillStyle = shadowGradient;
     shadowContext.fillRect(0, 0, 256, 256);
     const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
-    const medallionShadow = new THREE.Sprite(new THREE.SpriteMaterial({
+    const logoShadow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: shadowTexture,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.72,
       depthWrite: false,
       toneMapped: false
     }));
-    medallionShadow.position.set(0.09, -0.13, -0.22);
-    medallionShadow.scale.set(2.05, 1.28, 1);
-    logoRig.add(medallionShadow);
+    logoShadow.position.set(0.08, -0.18, -0.72);
+    logoShadow.scale.set(2.7, 1.45, 1);
+    logoRig.add(logoShadow);
 
-    // The plaque follows the logo's wide silhouette, with a restrained rounded
-    // edge and a fine metallic contour instead of a large circular carrier.
-    const plaqueShape = new THREE.Shape();
-    const plaqueWidth = 1.54;
-    const plaqueHeight = 0.78;
-    const corner = 0.15;
-    const halfW = plaqueWidth / 2;
-    const halfH = plaqueHeight / 2;
-    plaqueShape.moveTo(-halfW + corner, -halfH);
-    plaqueShape.lineTo(halfW - corner, -halfH);
-    plaqueShape.quadraticCurveTo(halfW, -halfH, halfW, -halfH + corner);
-    plaqueShape.lineTo(halfW, halfH - corner);
-    plaqueShape.quadraticCurveTo(halfW, halfH, halfW - corner, halfH);
-    plaqueShape.lineTo(-halfW + corner, halfH);
-    plaqueShape.quadraticCurveTo(-halfW, halfH, -halfW, halfH - corner);
-    plaqueShape.lineTo(-halfW, -halfH + corner);
-    plaqueShape.quadraticCurveTo(-halfW, -halfH, -halfW + corner, -halfH);
-
-    const plate = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(plaqueShape, {
-        depth: 0.1,
-        bevelEnabled: true,
-        bevelSegments: 4,
-        steps: 1,
-        bevelSize: 0.018,
-        bevelThickness: 0.018,
-        curveSegments: 16
-      }),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x090909,
-        metalness: 0.68,
-        roughness: 0.29,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.19
-      })
-    );
-    plate.position.z = -0.05;
-    logoRig.add(plate);
-
-    const plaqueOutlinePoints = plaqueShape.getPoints(64);
-    const plaqueOutlineCurve = new THREE.CatmullRomCurve3(
-      plaqueOutlinePoints.map((point) => new THREE.Vector3(point.x, point.y, 0)),
-      true
-    );
-    const goldRimMaterial = new THREE.MeshStandardMaterial({
-      color: 0xb9955d,
-      metalness: 0.95,
-      roughness: 0.2
-    });
-    const frontRim = new THREE.Mesh(
-      new THREE.TubeGeometry(plaqueOutlineCurve, 160, 0.007, 8, true),
-      goldRimMaterial
-    );
-    frontRim.position.z = 0.071;
-    logoRig.add(frontRim);
-
-    const backRim = new THREE.Mesh(
-      new THREE.TubeGeometry(plaqueOutlineCurve, 160, 0.007, 8, true),
-      goldRimMaterial
-    );
-    backRim.position.z = -0.071;
-    backRim.rotation.y = Math.PI;
-    logoRig.add(backRim);
-
-    const logoMaterial = new THREE.MeshBasicMaterial({
-      transparent: true,
-      alphaTest: 0.015,
-      side: THREE.DoubleSide,
-      toneMapped: false
-    });
-
+    // The logo is rebuilt from its own alpha silhouette as a volumetric point
+    // cloud. This keeps the actual LxA artwork recognizable while giving it
+    // the airy, continuously rotating particle treatment from the reference.
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('assets/logo-full.webp', (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      logoMaterial.map = texture;
-      logoMaterial.needsUpdate = true;
+      const source = texture.image;
+      const sampleCanvas = document.createElement('canvas');
+      const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      const maxSampleWidth = 420;
+      const scale = Math.min(1, maxSampleWidth / source.width);
+      sampleCanvas.width = Math.max(1, Math.round(source.width * scale));
+      sampleCanvas.height = Math.max(1, Math.round(source.height * scale));
+      sampleContext.drawImage(source, 0, 0, sampleCanvas.width, sampleCanvas.height);
+      const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
 
-      const aspect = texture.image.width / texture.image.height;
-      const maxWidth = 1.42;
-      const maxHeight = 0.66;
-      const width = Math.min(maxWidth, maxHeight * aspect);
-      const height = width / aspect;
-      const artworkGeometry = new THREE.PlaneGeometry(width, height);
+      const aspect = source.width / source.height;
+      const logoWidth = 2.12;
+      const logoHeight = logoWidth / aspect;
+      const step = Math.max(2, Math.round(sampleCanvas.width / 180));
+      const positions = [];
+      const colors = [];
+      const random = (min, max) => min + Math.random() * (max - min);
 
-      // Print the same mark on both faces so the logo remains readable
-      // throughout a complete 360-degree camera orbit.
-      const frontArtwork = new THREE.Mesh(artworkGeometry, logoMaterial);
-      frontArtwork.position.set(0, 0, 0.076);
-      logoRig.add(frontArtwork);
+      for (let y = 0; y < sampleCanvas.height; y += step) {
+        for (let x = 0; x < sampleCanvas.width; x += step) {
+          const index = (y * sampleCanvas.width + x) * 4;
+          const alpha = pixels[index + 3] / 255;
+          if (alpha < 0.28) continue;
 
-      const reverseArtwork = new THREE.Mesh(
-        artworkGeometry,
-        logoMaterial.clone()
+          const luminance = (pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722) / 255;
+          const px = (x / sampleCanvas.width - 0.5) * logoWidth;
+          const py = (0.5 - y / sampleCanvas.height) * logoHeight;
+          const depth = random(-0.17, 0.17);
+          positions.push(px + random(-0.004, 0.004), py + random(-0.004, 0.004), depth);
+
+          const gold = Math.random() > 0.42;
+          const tint = gold
+            ? new THREE.Color(0xc9a35f)
+            : new THREE.Color(0xf0e9d9);
+          const brightness = 0.68 + luminance * 0.34;
+          colors.push(tint.r * brightness, tint.g * brightness, tint.b * brightness);
+        }
+      }
+
+      const particleGeometry = new THREE.BufferGeometry();
+      particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      particleGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      particleGeometry.computeBoundingSphere();
+
+      const particleLogo = new THREE.Points(
+        particleGeometry,
+        new THREE.PointsMaterial({
+          size: 0.023,
+          sizeAttenuation: true,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.96,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
       );
-      reverseArtwork.position.set(0, 0, -0.076);
-      reverseArtwork.rotation.y = Math.PI;
-      logoRig.add(reverseArtwork);
-
+      particleLogo.rotation.x = 0.28;
+      particleLogo.rotation.z = -0.035;
+      logoRig.add(particleLogo);
       root.classList.add('nexus-logo-ready');
     }, undefined, (error) => {
       root.classList.add('nexus-webgl-fallback');
-      console.warn('LxA Nexus logo texture could not be loaded:', error);
+      console.warn('LxA Nexus particle logo texture could not be loaded:', error);
     });
 
     // Floating starfield: warm pinpoints at varied depths create gentle parallax
@@ -255,9 +218,10 @@ if (root) {
 
       // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
       if (!reducedMotion) {
-        logoRig.rotation.y += elapsed * 0.52; // Continuous coin-like spin; never resets at the end of a cycle.
-        logoRig.rotation.x = Math.sin(time * 0.00022) * 0.035;
-        logoRig.rotation.z = Math.sin(time * 0.00016) * 0.012;
+        logoRig.rotation.y += elapsed * 0.34; // Slow, uninterrupted particle-object rotation.
+        logoRig.rotation.x = 0.28 + Math.sin(time * 0.00022) * 0.045;
+        logoRig.rotation.z = -0.035 + Math.sin(time * 0.00016) * 0.018;
+        logoRig.position.y += Math.sin(time * 0.0007) * 0.00012;
         dust.rotation.y += elapsed * 0.006;
         stars.rotation.y += elapsed * 0.012;
         stars.rotation.x = Math.sin(time * 0.00012) * 0.018;

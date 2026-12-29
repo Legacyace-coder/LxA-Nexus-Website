@@ -43,6 +43,7 @@ if (root) {
     scene.add(lowFill);
 
     const logoRig = new THREE.Group();
+    let logoBaseY = 0;
     scene.add(logoRig);
 
     // A soft, camera-facing shadow anchors the floating particle mark.
@@ -200,6 +201,7 @@ if (root) {
       camera.position.z = mobile ? 9.5 : 8.2;
       logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
       logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 0.72 : 0.05);
+      logoBaseY = logoRig.position.y;
       if (isGlobalBackground) camera.position.z = mobile ? 10.8 : 9.8;
       camera.updateProjectionMatrix();
     };
@@ -221,7 +223,7 @@ if (root) {
         logoRig.rotation.y += elapsed * 0.34; // Slow, uninterrupted particle-object rotation.
         logoRig.rotation.x = 0.28 + Math.sin(time * 0.00022) * 0.045;
         logoRig.rotation.z = -0.035 + Math.sin(time * 0.00016) * 0.018;
-        logoRig.position.y += Math.sin(time * 0.0007) * 0.00012;
+        logoRig.position.y = logoBaseY + Math.sin(time * 0.0007) * 0.035;
         dust.rotation.y += elapsed * 0.006;
         stars.rotation.y += elapsed * 0.012;
         stars.rotation.x = Math.sin(time * 0.00012) * 0.018;

@@ -196,6 +196,8 @@ function initProjectForm(formEl) {
   const statusEl = formEl.querySelector('.form-status');
   const successEl = wrapper ? wrapper.querySelector('.form-success') : null;
   const submitBtn = formEl.querySelector('button[type="submit"]');
+  const originalButtonMarkup = submitBtn ? submitBtn.innerHTML : '';
+  let isSubmitting = false;
 
   const showSuccess = () => {
     if (successEl) {
@@ -207,14 +209,22 @@ function initProjectForm(formEl) {
     }
   };
 
-  const sendViaMailto = (subject, body) => {
-    const mailtoLink = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoLink;
-    showSuccess();
+  const showDeliveryError = () => {
+    if (statusEl) {
+      statusEl.classList.add('error');
+      statusEl.textContent = 'We could not send your message. Please try again, or email us directly at ' + BOOKING_EMAIL + '.';
+    }
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.removeAttribute('aria-busy');
+      submitBtn.innerHTML = originalButtonMarkup;
+      submitBtn.classList.remove('is-submitting');
+    }
   };
 
   formEl.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     const checkedServices = Array.from(
       formEl.querySelectorAll('input[name="services"]:checked')
@@ -281,12 +291,18 @@ function initProjectForm(formEl) {
     // No access key set up yet â€” go straight to the mailto fallback rather than
     // firing a request that will just fail with a placeholder key.
     if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-      sendViaMailto(subject, body);
+      showDeliveryError();
       return;
     }
 
-    if (submitBtn) submitBtn.disabled = true;
-    if (statusEl) statusEl.textContent = 'Sendingâ€¦';
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.innerHTML = '<span class="form-submit-spinner" aria-hidden="true"></span><span>Sending…</span>';
+      submitBtn.classList.add('is-submitting');
+    }
+    if (statusEl) { statusEl.classList.remove('error'); statusEl.textContent = 'Sending your message securely…'; }
 
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -301,19 +317,19 @@ function initProjectForm(formEl) {
     })
       .then(res => res.json())
       .then(data => {
-        if (submitBtn) submitBtn.disabled = false;
-        if (data.success) {
+        if (data && data.success === true) {
           showSuccess();
         } else {
           // Request reached Web3Forms but it rejected it â€” fall back rather than leave the visitor stuck.
-          sendViaMailto(subject, body);
+          showDeliveryError();
         }
       })
       .catch(() => {
         // Network error, blocked request, etc. â€” fall back to mailto so the visitor still has a path through.
         if (submitBtn) submitBtn.disabled = false;
-        sendViaMailto(subject, body);
-      });
+        showDeliveryError();
+      })
+      .finally(() => { isSubmitting = false; });
   });
 }
 

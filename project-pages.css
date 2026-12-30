@@ -1283,7 +1283,7 @@
 }
 
 /* Project case studies — shared sitewide finish */
-.project-page h1, .project-page h2, .project-page h3 { font-family: var(--font-display); letter-spacing: -.04em; }
-.project-page p, .project-page li { font-family: var(--font-body); line-height: 1.72; }
-.project-page .project-card, .project-page .case-study-card,
-.project-page .project-feature, .project-page .project-cta { border-radius: 8px; box-shadow: none; }
+.project-detail-page h1, .project-detail-page h2, .project-detail-page h3 { font-family: var(--font-display); letter-spacing: -.04em; }
+.project-detail-page p, .project-detail-page li { font-family: var(--font-body); line-height: 1.72; }
+.project-detail-page .project-card, .project-detail-page .case-study-card,
+.project-detail-page .project-feature, .project-detail-page .project-cta { border-radius: 8px; box-shadow: none; }

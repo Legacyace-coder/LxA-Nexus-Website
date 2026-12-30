@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 :root {
   /* Brand */
   --black: #080807;
@@ -2265,7 +2267,6 @@ form.project-form[hidden] { display: none !important; }
 }
 
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 /* LxA editorial design system — shared foundations and homepage composition. */
 :root { --font-display: 'Manrope', sans-serif; --font-body: 'IBM Plex Sans', sans-serif; --gray: #b9b2a5; --text-dim: #b9b2a5; --accent: #c5a36b; --accent-2: #c5a36b; --radius: 8px; }

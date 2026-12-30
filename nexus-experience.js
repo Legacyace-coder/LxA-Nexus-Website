@@ -1,8 +1,4 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
-import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const root = document.querySelector('.nexus-experience, .nexus-global-experience');
 const isGlobalBackground = Boolean(root?.classList.contains('nexus-global-experience'));
@@ -41,7 +37,11 @@ if (root) {
   };
 
 
-  let renderer, resizeObserver, raf = 0, visible = true, lastTime = 0;
+  let renderer, resizeObserver, visibilityObserver, raf = 0, visible = true, lastTime = 0;
+  let previousScatterAmount = -1;
+  let handleVisibilityChange = null;
+  let updateScrollState = null;
+  let handleResize = null;
 
   try {
     renderer = new THREE.WebGLRenderer({
@@ -50,7 +50,7 @@ if (root) {
       antialias: true,
       powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.65));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.15 : 1.4));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -113,6 +113,8 @@ if (root) {
     // without redrawing, approximating, or changing the logo itself.
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('assets/logo-full.webp', (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
       const source = texture.image;
       const sampleCanvas = document.createElement('canvas');
       const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
@@ -194,23 +196,26 @@ if (root) {
       logoSurface.rotation.z = -0.035;
       const surfaceWidth = window.innerWidth < 760 ? 2.62 : 2.12;
       const surfaceHeight = surfaceWidth / (source.width / source.height);
-      const sideCount = 9;
-      for (let layer = 0; layer < sideCount; layer++) {
-        const material = new THREE.MeshStandardMaterial({
-          map: texture,
-          color: 0xb58a43,
-          metalness: 0.72,
-          roughness: 0.34,
-          transparent: true,
-          opacity: 1,
-          depthWrite: false,
-          side: THREE.DoubleSide
-        });
-        const side = new THREE.Mesh(new THREE.PlaneGeometry(surfaceWidth, surfaceHeight), material);
-        side.position.z = -0.12 + layer * 0.025;
+      const logoPlaneGeometry = new THREE.PlaneGeometry(surfaceWidth, surfaceHeight);
+      const sideMaterial = new THREE.MeshStandardMaterial({
+        map: texture,
+        color: 0xb58a43,
+        metalness: 0.72,
+        roughness: 0.34,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      // Five shared-geometry layers retain the shallow metallic edge with
+      // fewer draw calls and much less duplicated GPU geometry/material state.
+      const sideDepths = [-0.12, -0.07, -0.02, 0.03, 0.08];
+      for (const depth of sideDepths) {
+        const side = new THREE.Mesh(logoPlaneGeometry, sideMaterial);
+        side.position.z = depth;
         logoSurface.add(side);
-        logoSideMaterials.push(material);
       }
+      logoSideMaterials.push(sideMaterial);
       logoFrontMaterial = new THREE.MeshStandardMaterial({
         map: texture,
         color: 0xfff4dc,
@@ -222,7 +227,7 @@ if (root) {
         side: THREE.DoubleSide
       });
       const logoFront = new THREE.Mesh(
-        new THREE.PlaneGeometry(surfaceWidth, surfaceHeight),
+        logoPlaneGeometry,
         logoFrontMaterial
       );
       logoFront.position.z = 0.12;
@@ -290,6 +295,8 @@ if (root) {
     const resize = () => {
       const width = Math.max(1, canvas.clientWidth || innerWidth);
       const height = Math.max(1, canvas.clientHeight || innerHeight);
+      const pixelRatio = Math.min(devicePixelRatio || 1, width < 760 ? 1.15 : 1.4);
+      if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       const mobile = width < 760;
@@ -301,14 +308,15 @@ if (root) {
       if (isGlobalBackground) camera.position.z = mobile ? 8.8 : 9.8;
       camera.updateProjectionMatrix();
     };
+    handleResize = resize;
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     addEventListener('resize', resize, { passive: true });
     resize();
 
     const render = (time = 0) => {
-      raf = requestAnimationFrame(render);
-      if (!visible || !renderer) return;
+      raf = 0;
+      if (!visible || document.hidden || !renderer) return;
 
       const elapsed = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
       lastTime = time;
@@ -328,7 +336,12 @@ if (root) {
         : p <= peak
           ? smoothStep((p - start) / (peak - start))
           : 1 - smoothStep((p - peak) / (end - peak));
-      if (particlePositionAttribute && particleBasePositions && particleScatterPositions) {
+      if (
+        particlePositionAttribute &&
+        particleBasePositions &&
+        particleScatterPositions &&
+        Math.abs(scatterAmount - previousScatterAmount) > 0.0005
+      ) {
         const current = particlePositionAttribute.array;
         for (let i = 0; i < current.length; i++) {
           current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
@@ -340,6 +353,7 @@ if (root) {
         if (logoFrontMaterial) logoFrontMaterial.opacity = formed;
         for (const material of logoSideMaterials) material.opacity = formed;
         if (particleMaterial) particleMaterial.opacity = 0.12 + scatterAmount * 0.84;
+        previousScatterAmount = scatterAmount;
       }
 
       // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
@@ -363,27 +377,47 @@ if (root) {
       camera.position.z = Math.cos(orbit) * radius;
       camera.lookAt(targetX, targetY, 0);
       renderer.render(scene, camera);
+      if (visible && !document.hidden) raf = requestAnimationFrame(render);
     };
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
+    visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) lastTime = 0;
+      if (visible && !document.hidden) {
+        lastTime = 0;
+        if (!raf) raf = requestAnimationFrame(render);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     }, { threshold: 0 });
     visibilityObserver.observe(root);
 
-    if (!reducedMotion && !isGlobalBackground) {
-      gsap.to(scrollState, {
-        progress: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => updateHeroCopy(self.progress)
-        }
-      });
+    handleVisibilityChange = () => {
+      if (document.hidden && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!document.hidden && visible && !raf) {
+        lastTime = 0;
+        raf = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Native scroll progress replaces the GSAP/ScrollTrigger runtime.
+    // This keeps the same scrubbed chapter timing without downloading two
+    // additional animation modules on every page.
+    updateScrollState = () => {
+      if (isGlobalBackground) return;
+      const bounds = root.getBoundingClientRect();
+      const scrollRange = Math.max(1, bounds.height - window.innerHeight);
+      const progress = THREE.MathUtils.clamp(-bounds.top / scrollRange, 0, 1);
+      scrollState.progress = progress;
+      updateHeroCopy(progress);
+    };
+    if (!isGlobalBackground && !reducedMotion) {
+      addEventListener('scroll', updateScrollState, { passive: true });
+      addEventListener('resize', updateScrollState, { passive: true });
+      updateScrollState();
     }
     render();
   } catch (error) {
@@ -394,6 +428,13 @@ if (root) {
   addEventListener('pagehide', () => {
     if (raf) cancelAnimationFrame(raf);
     resizeObserver?.disconnect();
+    visibilityObserver?.disconnect();
+    if (handleVisibilityChange) document.removeEventListener('visibilitychange', handleVisibilityChange);
+    if (updateScrollState) {
+      removeEventListener('scroll', updateScrollState);
+      removeEventListener('resize', updateScrollState);
+    }
+    if (handleResize) removeEventListener('resize', handleResize);
     renderer?.dispose();
   }, { once: true });
 }

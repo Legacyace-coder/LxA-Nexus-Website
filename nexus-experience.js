@@ -39,6 +39,8 @@ if (root) {
 
   let renderer, resizeObserver, visibilityObserver, raf = 0, visible = true, lastTime = 0;
   let previousScatterAmount = -1;
+  let handleVisibilityChange = null;
+  let updateScrollState = null;
 
   try {
     renderer = new THREE.WebGLRenderer({
@@ -388,7 +390,7 @@ if (root) {
     }, { threshold: 0 });
     visibilityObserver.observe(root);
 
-    const handleVisibilityChange = () => {
+    handleVisibilityChange = () => {
       if (document.hidden && raf) {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -402,7 +404,7 @@ if (root) {
     // Native scroll progress replaces the GSAP/ScrollTrigger runtime.
     // This keeps the same scrubbed chapter timing without downloading two
     // additional animation modules on every page.
-    const updateScrollState = () => {
+    updateScrollState = () => {
       if (isGlobalBackground) return;
       const bounds = root.getBoundingClientRect();
       const scrollRange = Math.max(1, bounds.height - window.innerHeight);
@@ -425,7 +427,11 @@ if (root) {
     if (raf) cancelAnimationFrame(raf);
     resizeObserver?.disconnect();
     visibilityObserver?.disconnect();
-    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    if (handleVisibilityChange) document.removeEventListener('visibilitychange', handleVisibilityChange);
+    if (updateScrollState) {
+      removeEventListener('scroll', updateScrollState);
+      removeEventListener('resize', updateScrollState);
+    }
     renderer?.dispose();
   }, { once: true });
 }

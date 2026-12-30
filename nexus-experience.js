@@ -192,8 +192,8 @@ if (root) {
       const logoSurface = new THREE.Group();
       logoSurface.rotation.x = 0.28;
       logoSurface.rotation.z = -0.035;
-      const logoWidth = window.innerWidth < 760 ? 2.62 : 2.12;
-      const logoHeight = logoWidth / (source.width / source.height);
+      const surfaceWidth = window.innerWidth < 760 ? 2.62 : 2.12;
+      const surfaceHeight = surfaceWidth / (source.width / source.height);
       const sideCount = 9;
       for (let layer = 0; layer < sideCount; layer++) {
         const material = new THREE.MeshStandardMaterial({
@@ -206,7 +206,7 @@ if (root) {
           depthWrite: false,
           side: THREE.DoubleSide
         });
-        const side = new THREE.Mesh(new THREE.PlaneGeometry(logoWidth, logoHeight), material);
+        const side = new THREE.Mesh(new THREE.PlaneGeometry(surfaceWidth, surfaceHeight), material);
         side.position.z = -0.12 + layer * 0.025;
         logoSurface.add(side);
         logoSideMaterials.push(material);
@@ -222,7 +222,7 @@ if (root) {
         side: THREE.DoubleSide
       });
       const logoFront = new THREE.Mesh(
-        new THREE.PlaneGeometry(logoWidth, logoHeight),
+        new THREE.PlaneGeometry(surfaceWidth, surfaceHeight),
         logoFrontMaterial
       );
       logoFront.position.z = 0.12;

@@ -103,10 +103,14 @@ if (root) {
     let particlePositionAttribute = null;
     let particleBasePositions = null;
     let particleScatterPositions = null;
+    let particleMaterial = null;
+    let logoFrontMaterial = null;
+    let logoSideMaterials = [];
 
-    // The logo is rebuilt from its own alpha silhouette as a volumetric point
-    // cloud. This keeps the actual LxA artwork recognizable while giving it
-    // the airy, continuously rotating particle treatment from the reference.
+    // Use the official artwork twice: its alpha silhouette guides the particle
+    // positions, while the same original image becomes the crisp final logo.
+    // Layered, shallow gold planes give the artwork restrained 3D thickness
+    // without redrawing, approximating, or changing the logo itself.
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('assets/logo-full.webp', (texture) => {
       const source = texture.image;
@@ -169,21 +173,62 @@ if (root) {
         particleScatterPositions[i + 2] = particleBasePositions[i + 2] + (dz / length) * distance;
       }
 
-      const particleLogo = new THREE.Points(
-        particleGeometry,
-        new THREE.PointsMaterial({
-          size: 0.023,
-          sizeAttenuation: true,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.96,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        })
-      );
+      particleMaterial = new THREE.PointsMaterial({
+        size: 0.023,
+        sizeAttenuation: true,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const particleLogo = new THREE.Points(particleGeometry, particleMaterial);
       particleLogo.rotation.x = 0.28;
       particleLogo.rotation.z = -0.035;
       logoRig.add(particleLogo);
+
+      // The assembled state resolves to the exact source artwork, not a
+      // point-cloud approximation. Stacked copies create a fine metallic edge.
+      const logoSurface = new THREE.Group();
+      logoSurface.rotation.x = 0.28;
+      logoSurface.rotation.z = -0.035;
+      const logoWidth = window.innerWidth < 760 ? 2.62 : 2.12;
+      const logoHeight = logoWidth / (source.width / source.height);
+      const sideCount = 9;
+      for (let layer = 0; layer < sideCount; layer++) {
+        const material = new THREE.MeshStandardMaterial({
+          map: texture,
+          color: 0xb58a43,
+          metalness: 0.72,
+          roughness: 0.34,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const side = new THREE.Mesh(new THREE.PlaneGeometry(logoWidth, logoHeight), material);
+        side.position.z = -0.12 + layer * 0.025;
+        logoSurface.add(side);
+        logoSideMaterials.push(material);
+      }
+      logoFrontMaterial = new THREE.MeshStandardMaterial({
+        map: texture,
+        color: 0xfff4dc,
+        metalness: 0.28,
+        roughness: 0.3,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const logoFront = new THREE.Mesh(
+        new THREE.PlaneGeometry(logoWidth, logoHeight),
+        logoFrontMaterial
+      );
+      logoFront.position.z = 0.12;
+      logoFront.renderOrder = 3;
+      logoSurface.add(logoFront);
+      logoRig.add(logoSurface);
       root.classList.add('nexus-logo-ready');
     }, undefined, (error) => {
       root.classList.add('nexus-webgl-fallback');
@@ -289,6 +334,12 @@ if (root) {
           current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
         }
         particlePositionAttribute.needsUpdate = true;
+        // The exact logo fades away as it breaks apart, then returns as the
+        // particles settle. A few particles remain as a subtle surface sparkle.
+        const formed = 1 - scatterAmount;
+        if (logoFrontMaterial) logoFrontMaterial.opacity = formed;
+        for (const material of logoSideMaterials) material.opacity = formed;
+        if (particleMaterial) particleMaterial.opacity = 0.12 + scatterAmount * 0.84;
       }
 
       // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.

@@ -1281,3 +1281,9 @@
     border-color: rgba(235, 243, 240, .2);
     color: #f8f7f3;
 }
+
+/* Project case studies — shared sitewide finish */
+.project-page h1, .project-page h2, .project-page h3 { font-family: var(--font-display); letter-spacing: -.04em; }
+.project-page p, .project-page li { font-family: var(--font-body); line-height: 1.72; }
+.project-page .project-card, .project-page .case-study-card,
+.project-page .project-feature, .project-page .project-cta { border-radius: 8px; box-shadow: none; }

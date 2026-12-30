@@ -29,8 +29,8 @@
   --header-bg: rgba(8,8,7,0.92);
   --surface-tint: rgba(255,255,255,0.03);
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
   --radius: 22px;
 }
 
@@ -1773,7 +1773,7 @@ footer { background: var(--bg-alt); padding-top: 65px; padding-bottom: 45px; }
 
 /* Editorial headings and warm, contrasting surfaces. */
 h1, h2 {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -.035em;
 }

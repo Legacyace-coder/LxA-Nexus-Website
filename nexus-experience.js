@@ -41,6 +41,7 @@ if (root) {
   let previousScatterAmount = -1;
   let handleVisibilityChange = null;
   let updateScrollState = null;
+  let handleResize = null;
 
   try {
     renderer = new THREE.WebGLRenderer({
@@ -307,6 +308,7 @@ if (root) {
       if (isGlobalBackground) camera.position.z = mobile ? 8.8 : 9.8;
       camera.updateProjectionMatrix();
     };
+    handleResize = resize;
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     addEventListener('resize', resize, { passive: true });
@@ -412,7 +414,7 @@ if (root) {
       scrollState.progress = progress;
       updateHeroCopy(progress);
     };
-    if (!isGlobalBackground) {
+    if (!isGlobalBackground && !reducedMotion) {
       addEventListener('scroll', updateScrollState, { passive: true });
       addEventListener('resize', updateScrollState, { passive: true });
       updateScrollState();
@@ -432,6 +434,7 @@ if (root) {
       removeEventListener('scroll', updateScrollState);
       removeEventListener('resize', updateScrollState);
     }
+    if (handleResize) removeEventListener('resize', handleResize);
     renderer?.dispose();
   }, { once: true });
 }

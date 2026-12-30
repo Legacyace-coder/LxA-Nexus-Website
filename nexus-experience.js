@@ -123,6 +123,19 @@ if (root) {
       sampleContext.drawImage(source, 0, 0, sampleCanvas.width, sampleCanvas.height);
       const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
 
+      // Slightly soften the solid background mark so foreground copy stays clear.
+      // Particle sampling continues to use the original, crisp artwork above.
+      const softenedCanvas = document.createElement('canvas');
+      softenedCanvas.width = source.width;
+      softenedCanvas.height = source.height;
+      const softenedContext = softenedCanvas.getContext('2d');
+      softenedContext.filter = 'blur(1.8px)';
+      softenedContext.drawImage(source, 0, 0);
+      softenedContext.filter = 'none';
+      const softenedTexture = new THREE.CanvasTexture(softenedCanvas);
+      softenedTexture.colorSpace = THREE.SRGBColorSpace;
+      softenedTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+
       const aspect = source.width / source.height;
       const logoWidth = window.innerWidth < 760 ? 2.62 : 2.12;
       const logoHeight = logoWidth / aspect;
@@ -192,12 +205,12 @@ if (root) {
       const surfaceHeight = surfaceWidth / (source.width / source.height);
       const logoPlaneGeometry = new THREE.PlaneGeometry(surfaceWidth, surfaceHeight);
       logoFrontMaterial = new THREE.MeshStandardMaterial({
-        map: texture,
+        map: softenedTexture,
         color: 0xfff4dc,
         metalness: 0.28,
         roughness: 0.3,
         transparent: true,
-        opacity: 1,
+        opacity: 0.82,
         depthWrite: false,
         side: THREE.DoubleSide
       });
@@ -324,7 +337,7 @@ if (root) {
         particlePositionAttribute.needsUpdate = true;
         // The source logo and its matching particles crossfade as one object.
         const formed = 1 - scatterAmount;
-        if (logoFrontMaterial) logoFrontMaterial.opacity = formed;
+        if (logoFrontMaterial) logoFrontMaterial.opacity = formed * 0.82;
         if (particleMaterial) particleMaterial.opacity = scatterAmount * 0.96;
         previousScatterAmount = scatterAmount;
       }

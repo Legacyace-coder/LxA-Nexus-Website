@@ -697,3 +697,63 @@ body.nexus-has-global-scene > .floating-actions {
     opacity: .36;
   }
 }
+
+
+/* Homepage hero contact actions */
+.nexus-hero-copy { pointer-events: auto; }
+.nexus-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  margin-top: 27px;
+}
+.nexus-hero-action {
+  min-height: 47px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 17px;
+  border: 1px solid rgba(207, 178, 123, .42);
+  border-radius: 12px;
+  color: #f2ead9;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .005em;
+  text-decoration: none;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.nexus-hero-action-primary {
+  color: #1b160d;
+  border-color: rgba(245, 225, 185, .7);
+  background: linear-gradient(145deg, #e5d0a4, #c5a36b 72%, #b58d50);
+  box-shadow: 0 5px 16px rgba(197, 163, 107, .16), inset 0 1px 0 rgba(255,255,255,.48);
+}
+.nexus-hero-action-secondary {
+  background: rgba(197, 163, 107, .08);
+}
+.nexus-hero-action:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 202, 151, .78);
+  box-shadow: 0 8px 22px rgba(0,0,0,.2);
+  text-decoration: none;
+}
+.nexus-hero-action-secondary:hover { background: rgba(197, 163, 107, .16); }
+.nexus-hero-action:focus-visible {
+  outline: 2px solid #e0c58f;
+  outline-offset: 4px;
+}
+.nexus-hero-action-arrow { font-size: 15px; }
+@media (max-width: 760px) {
+  .nexus-hero-actions { gap: 9px; margin-top: 21px; }
+  .nexus-hero-action { min-height: 45px; padding: 11px 13px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .nexus-hero-actions { align-items: stretch; }
+  .nexus-hero-action { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-hero-action { transition: none; }
+}

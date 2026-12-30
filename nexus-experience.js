@@ -105,7 +105,6 @@ if (root) {
     let particleBasePositions = null;
     let particleScatterPositions = null;
     let particleMaterial = null;
-    let logoFrontMaterial = null;
 
     // The official artwork supplies both the crisp logo surface and the exact
     // alpha silhouette from which its matching particles are sampled.
@@ -122,19 +121,6 @@ if (root) {
       sampleCanvas.height = Math.max(1, Math.round(source.height * scale));
       sampleContext.drawImage(source, 0, 0, sampleCanvas.width, sampleCanvas.height);
       const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
-
-      // Slightly soften the solid background mark so foreground copy stays clear.
-      // Particle sampling continues to use the original, crisp artwork above.
-      const softenedCanvas = document.createElement('canvas');
-      softenedCanvas.width = source.width;
-      softenedCanvas.height = source.height;
-      const softenedContext = softenedCanvas.getContext('2d');
-      softenedContext.filter = 'blur(5px)';
-      softenedContext.drawImage(source, 0, 0);
-      softenedContext.filter = 'none';
-      const softenedTexture = new THREE.CanvasTexture(softenedCanvas);
-      softenedTexture.colorSpace = THREE.SRGBColorSpace;
-      softenedTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
       const aspect = source.width / source.height;
       const logoWidth = window.innerWidth < 760 ? 2.62 : 2.12;
@@ -199,29 +185,6 @@ if (root) {
       particleLogo.renderOrder = 4;
       logoRig.add(particleLogo);
 
-      // One crisp source-art plane: no stacked planes or ghost silhouettes.
-      const logoSurface = new THREE.Group();
-      const surfaceWidth = window.innerWidth < 760 ? 2.62 : 2.12;
-      const surfaceHeight = surfaceWidth / (source.width / source.height);
-      const logoPlaneGeometry = new THREE.PlaneGeometry(surfaceWidth, surfaceHeight);
-      logoFrontMaterial = new THREE.MeshStandardMaterial({
-        map: softenedTexture,
-        color: 0xfff4dc,
-        metalness: 0.28,
-        roughness: 0.3,
-        transparent: true,
-        opacity: 0.68,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      const logoFront = new THREE.Mesh(
-        logoPlaneGeometry,
-        logoFrontMaterial
-      );
-      logoFront.position.z = 0.015;
-      logoFront.renderOrder = 3;
-      logoSurface.add(logoFront);
-      logoRig.add(logoSurface);
       root.classList.add('nexus-logo-ready');
     }, undefined, (error) => {
       root.classList.add('nexus-webgl-fallback');
@@ -335,10 +298,9 @@ if (root) {
           current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
         }
         particlePositionAttribute.needsUpdate = true;
-        // The source logo and its matching particles crossfade as one object.
+        // The logo is particle-only: dots form the mark, then scatter and regroup.
         const formed = 1 - scatterAmount;
-        if (logoFrontMaterial) logoFrontMaterial.opacity = formed * 0.68;
-        if (particleMaterial) particleMaterial.opacity = scatterAmount * 0.96;
+        if (particleMaterial) particleMaterial.opacity = 0.92;
         previousScatterAmount = scatterAmount;
       }
 

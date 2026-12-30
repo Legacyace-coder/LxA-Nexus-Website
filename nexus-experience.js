@@ -191,6 +191,7 @@ if (root) {
       const particleLogo = new THREE.Points(particleGeometry, particleMaterial);
       particleLogo.renderOrder = 4;
       logoRig.add(particleLogo);
+      applyTheme();
 
       root.classList.add('nexus-logo-ready');
     }, undefined, (error) => {
@@ -416,6 +417,7 @@ if (root) {
     if (raf) cancelAnimationFrame(raf);
     resizeObserver?.disconnect();
     visibilityObserver?.disconnect();
+    themeObserver?.disconnect();
     if (handleVisibilityChange) document.removeEventListener('visibilitychange', handleVisibilityChange);
     if (updateScrollState) {
       removeEventListener('scroll', updateScrollState);

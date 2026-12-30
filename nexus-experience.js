@@ -10,6 +10,37 @@ if (root) {
   const canvas = root.querySelector('.nexus-sequence-canvas');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollState = { progress: 0 };
+  const heroCopy = root.querySelector('.nexus-hero-copy');
+  const heroKicker = heroCopy?.querySelector('.nexus-kicker');
+  const heroHeading = heroCopy?.querySelector('h1');
+  const heroDescription = heroCopy?.querySelector('p');
+  const heroChapters = [
+    { at: 0, kicker: 'LxA NEXUS / TECHNOLOGY STUDIO', heading: 'Technology<br>that <em>moves you.</em>', description: 'We design and build websites, digital platforms, and practical technology solutions that help businesses move forward.' },
+    { at: 0.27, kicker: '01 / BUILD WITH PURPOSE', heading: 'Ideas into<br><em>experiences.</em>', description: 'From the first sketch to the final line of code, we turn ambitious ideas into useful digital products.' },
+    { at: 0.53, kicker: '02 / ENGINEER WITH CARE', heading: 'Built to work.<br><em>Made to grow.</em>', description: 'Thoughtful engineering, reliable systems, and clean experiences give your business room to move.' },
+    { at: 0.78, kicker: '03 / MOVE WHAT’S NEXT', heading: 'Your next move<br>starts <em>here.</em>', description: 'Whether you are launching, improving, or learning, LxA Nexus is ready to build the next chapter with you.' }
+  ];
+  let activeHeroChapter = -1;
+  const updateHeroCopy = (progress) => {
+    if (isGlobalBackground || !heroCopy || !heroHeading || !heroDescription || !heroKicker) return;
+    let next = 0;
+    for (let i = 1; i < heroChapters.length; i++) {
+      if (progress >= heroChapters[i].at) next = i;
+    }
+    if (next === activeHeroChapter) return;
+    activeHeroChapter = next;
+    const chapter = heroChapters[next];
+    heroCopy.classList.add('is-changing');
+    window.setTimeout(() => {
+      if (!heroCopy.isConnected || activeHeroChapter !== next) return;
+      heroKicker.textContent = chapter.kicker;
+      heroHeading.innerHTML = chapter.heading;
+      heroDescription.textContent = chapter.description;
+      heroCopy.classList.remove('is-changing');
+    }, 180);
+  };
+
+
   let renderer, resizeObserver, raf = 0, visible = true, lastTime = 0;
 
   try {
@@ -89,7 +120,7 @@ if (root) {
       const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
 
       const aspect = source.width / source.height;
-      const logoWidth = 2.12;
+      const logoWidth = window.innerWidth < 760 ? 2.62 : 2.12;
       const logoHeight = logoWidth / aspect;
       const step = Math.max(2, Math.round(sampleCanvas.width / 180));
       const positions = [];
@@ -217,12 +248,12 @@ if (root) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       const mobile = width < 760;
-      camera.fov = mobile ? 37 : 31;
-      camera.position.z = mobile ? 9.5 : 8.2;
+      camera.fov = mobile ? 36 : 31;
+      camera.position.z = mobile ? 8.1 : 8.2;
       logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
-      logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 0.72 : 0.05);
+      logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 1.18 : 0.05);
       logoBaseY = logoRig.position.y;
-      if (isGlobalBackground) camera.position.z = mobile ? 10.8 : 9.8;
+      if (isGlobalBackground) camera.position.z = mobile ? 8.8 : 9.8;
       camera.updateProjectionMatrix();
     };
     resizeObserver = new ResizeObserver(resize);
@@ -273,7 +304,7 @@ if (root) {
 
       const orbit = p * Math.PI * 2;
       const pitch = Math.sin(p * Math.PI * 2) * 0.16;
-      const radius = camera.aspect < 0.72 ? 9.5 : camera.aspect < 1 ? 8.8 : 8.15;
+      const radius = camera.aspect < 0.72 ? 7.65 : camera.aspect < 1 ? 8.15 : 8.15;
       const targetX = logoRig.position.x;
       const targetY = logoRig.position.y;
       camera.position.x = targetX + Math.sin(orbit) * radius;
@@ -298,7 +329,8 @@ if (root) {
           start: 'top top',
           end: 'bottom bottom',
           scrub: 0.8,
-          invalidateOnRefresh: true
+          invalidateOnRefresh: true,
+          onUpdate: (self) => updateHeroCopy(self.progress)
         }
       });
     }

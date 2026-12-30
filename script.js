@@ -301,10 +301,10 @@ function initProjectForm(formEl) {
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
-      submitBtn.innerHTML = '<span class="form-submit-spinner" aria-hidden="true"></span><span>Sending to the LxA team</span>';
+      submitBtn.innerHTML = '<span class="form-submit-spinner" aria-hidden="true"></span><span>Sending your message…</span>';
       submitBtn.classList.add('is-submitting');
     }
-    if (statusEl) { statusEl.classList.remove('error'); statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite'); statusEl.innerHTML = '<span class="form-delivery-indicator" aria-hidden="true"><span></span><span></span><span></span></span><span class="form-delivery-copy"><strong>Preparing your connection</strong><small>Your enquiry is being securely routed to the LxA Nexus team.</small></span>'; }
+    if (statusEl) { statusEl.classList.remove('error'); statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite'); statusEl.textContent = 'Your message is being sent securely. Just a moment…'; }
 
     fetch('https://api.web3forms.com/submit', {
       method: 'POST',

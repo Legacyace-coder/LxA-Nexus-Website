@@ -2187,3 +2187,12 @@ footer .tagline-primary { color: var(--accent-2); }
 @media (prefers-reduced-motion: reduce) {
   .form-delivery-indicator span, .lxa-success-mark { animation: none; }
 }
+
+
+/* Keep the native hidden state authoritative over component display rules. */
+.lxa-success-panel[hidden] { display: none !important; }
+form.project-form[hidden] { display: none !important; }
+.modal-card .lxa-success-panel { min-height: 410px; }
+@media (max-width: 600px) {
+  .modal-card .lxa-success-panel { min-height: 380px; }
+}

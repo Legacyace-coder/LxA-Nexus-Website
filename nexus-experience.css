@@ -686,3 +686,14 @@ body.nexus-has-global-scene > .floating-actions {
 @media (max-width: 390px) {
   .nexus-stage { min-height: 0; }
 }
+
+
+/* Light theme: raise the shared particle field above the warm ivory surface. */
+[data-theme="light"] .nexus-global-experience {
+  opacity: .5;
+}
+@media (max-width: 760px) {
+  [data-theme="light"] .nexus-global-experience {
+    opacity: .36;
+  }
+}

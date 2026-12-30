@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* Brand */
@@ -31,8 +31,8 @@
   --header-bg: rgba(8,8,7,0.92);
   --surface-tint: rgba(255,255,255,0.03);
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
   --radius: 22px;
 }
 
@@ -2269,7 +2269,7 @@ form.project-form[hidden] { display: none !important; }
 
 
 /* LxA editorial design system — shared foundations and homepage composition. */
-:root { --font-display: 'Manrope', sans-serif; --font-body: 'IBM Plex Sans', sans-serif; --gray: #b9b2a5; --text-dim: #b9b2a5; --accent: #c5a36b; --accent-2: #c5a36b; --radius: 8px; }
+:root { --font-display: 'Sora', sans-serif; --font-body: 'DM Sans', sans-serif; --gray: #b9b2a5; --text-dim: #b9b2a5; --accent: #c5a36b; --accent-2: #c5a36b; --radius: 8px; }
 [data-theme="light"] { --text-dim: #625d53; --gray: #625d53; --accent: #765523; --accent-2: #765523; --gold: #765523; --gold-light: #8a6938; }
 body { font-family: var(--font-body); line-height: 1.68; }
 h1, h2, h3, .logo { font-family: var(--font-display); letter-spacing: -.045em; }
@@ -2326,3 +2326,22 @@ h1, h2, h3, .logo { font-family: var(--font-display); letter-spacing: -.045em; }
   .service-body { grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-intro-path, .home-intro-primary-link span { transition: none; } }
+
+
+/* LxA Nexus — unified typography system */
+:root {
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --type-tight: -.055em;
+  --type-body-leading: 1.72;
+}
+html { font-synthesis: none; text-rendering: optimizeLegibility; }
+body, button, input, select, textarea { font-family: var(--font-body); }
+body { font-size: 16px; line-height: var(--type-body-leading); letter-spacing: -.008em; }
+h1, h2, h3, h4, h5, h6, .logo, .nav-links, .btn, .package-name, .service-index { font-family: var(--font-display); font-optical-sizing: auto; }
+h1, h2 { font-weight: 600; letter-spacing: var(--type-tight); }
+h3, h4, h5, h6 { font-weight: 600; letter-spacing: -.035em; }
+p, li, .form-row label, .form-status, .contact-detail, .footer-copy { font-family: var(--font-body); }
+.nav-links a, .btn { letter-spacing: -.015em; }
+input, textarea, select { letter-spacing: 0; }
+@media (max-width: 760px) { body { font-size: 15.5px; } h1, h2 { letter-spacing: -.045em; } }

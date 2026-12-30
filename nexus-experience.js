@@ -75,6 +75,7 @@ if (root) {
 
     const logoRig = new THREE.Group();
     let logoBaseY = 0;
+    let cameraDistance = 8.2;
     scene.add(logoRig);
 
     // A soft, camera-facing shadow anchors the floating particle mark.
@@ -105,12 +106,9 @@ if (root) {
     let particleScatterPositions = null;
     let particleMaterial = null;
     let logoFrontMaterial = null;
-    let logoSideMaterials = [];
 
-    // Use the official artwork twice: its alpha silhouette guides the particle
-    // positions, while the same original image becomes the crisp final logo.
-    // Layered, shallow gold planes give the artwork restrained 3D thickness
-    // without redrawing, approximating, or changing the logo itself.
+    // The official artwork supplies both the crisp logo surface and the exact
+    // alpha silhouette from which its matching particles are sampled.
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('assets/logo-full.webp', (texture) => {
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -142,8 +140,8 @@ if (root) {
           const luminance = (pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722) / 255;
           const px = (x / sampleCanvas.width - 0.5) * logoWidth;
           const py = (0.5 - y / sampleCanvas.height) * logoHeight;
-          const depth = random(-0.17, 0.17);
-          positions.push(px + random(-0.004, 0.004), py + random(-0.004, 0.004), depth);
+          // Keep particles anchored to the exact sampled logo pixels.
+          positions.push(px, py, 0);
 
           const gold = Math.random() > 0.42;
           const tint = gold
@@ -180,42 +178,19 @@ if (root) {
         sizeAttenuation: true,
         vertexColors: true,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       });
       const particleLogo = new THREE.Points(particleGeometry, particleMaterial);
-      particleLogo.rotation.x = 0.28;
-      particleLogo.rotation.z = -0.035;
+      particleLogo.renderOrder = 4;
       logoRig.add(particleLogo);
 
-      // The assembled state resolves to the exact source artwork, not a
-      // point-cloud approximation. Stacked copies create a fine metallic edge.
+      // One crisp source-art plane: no stacked planes or ghost silhouettes.
       const logoSurface = new THREE.Group();
-      logoSurface.rotation.x = 0.28;
-      logoSurface.rotation.z = -0.035;
       const surfaceWidth = window.innerWidth < 760 ? 2.62 : 2.12;
       const surfaceHeight = surfaceWidth / (source.width / source.height);
       const logoPlaneGeometry = new THREE.PlaneGeometry(surfaceWidth, surfaceHeight);
-      const sideMaterial = new THREE.MeshStandardMaterial({
-        map: texture,
-        color: 0xb58a43,
-        metalness: 0.72,
-        roughness: 0.34,
-        transparent: true,
-        opacity: 1,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      // Five shared-geometry layers retain the shallow metallic edge with
-      // fewer draw calls and much less duplicated GPU geometry/material state.
-      const sideDepths = [-0.12, -0.07, -0.02, 0.03, 0.08];
-      for (const depth of sideDepths) {
-        const side = new THREE.Mesh(logoPlaneGeometry, sideMaterial);
-        side.position.z = depth;
-        logoSurface.add(side);
-      }
-      logoSideMaterials.push(sideMaterial);
       logoFrontMaterial = new THREE.MeshStandardMaterial({
         map: texture,
         color: 0xfff4dc,
@@ -230,7 +205,7 @@ if (root) {
         logoPlaneGeometry,
         logoFrontMaterial
       );
-      logoFront.position.z = 0.12;
+      logoFront.position.z = 0.015;
       logoFront.renderOrder = 3;
       logoSurface.add(logoFront);
       logoRig.add(logoSurface);
@@ -301,11 +276,11 @@ if (root) {
       camera.aspect = width / height;
       const mobile = width < 760;
       camera.fov = mobile ? 36 : 31;
-      camera.position.z = mobile ? 8.1 : 8.2;
+      cameraDistance = isGlobalBackground ? (mobile ? 8.8 : 9.8) : (mobile ? 8.1 : 8.2);
+      camera.position.z = cameraDistance;
       logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
       logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 1.18 : 0.05);
       logoBaseY = logoRig.position.y;
-      if (isGlobalBackground) camera.position.z = mobile ? 8.8 : 9.8;
       camera.updateProjectionMatrix();
     };
     handleResize = resize;
@@ -347,35 +322,30 @@ if (root) {
           current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
         }
         particlePositionAttribute.needsUpdate = true;
-        // The exact logo fades away as it breaks apart, then returns as the
-        // particles settle. A few particles remain as a subtle surface sparkle.
+        // The source logo and its matching particles crossfade as one object.
         const formed = 1 - scatterAmount;
         if (logoFrontMaterial) logoFrontMaterial.opacity = formed;
-        for (const material of logoSideMaterials) material.opacity = formed;
-        if (particleMaterial) particleMaterial.opacity = 0.12 + scatterAmount * 0.84;
+        if (particleMaterial) particleMaterial.opacity = scatterAmount * 0.96;
         previousScatterAmount = scatterAmount;
       }
 
-      // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
+      // Idle movement is limited to a slow, upright turn around the vertical axis.
       if (!reducedMotion) {
-        logoRig.rotation.y += elapsed * 0.34; // Slow, uninterrupted particle-object rotation.
-        logoRig.rotation.x = 0.28 + Math.sin(time * 0.00022) * 0.045;
-        logoRig.rotation.z = -0.035 + Math.sin(time * 0.00016) * 0.018;
+        logoRig.rotation.y += elapsed * 0.22; // Upright rotation around the vertical axis.
+        // Keep the emblem upright; rotate only around its vertical axis.
+        logoRig.rotation.x = 0;
+        logoRig.rotation.z = 0;
         logoRig.position.y = logoBaseY + Math.sin(time * 0.0007) * 0.035;
         dust.rotation.y += elapsed * 0.006;
         stars.rotation.y += elapsed * 0.012;
         stars.rotation.x = Math.sin(time * 0.00012) * 0.018;
       }
 
-      const orbit = p * Math.PI * 2;
-      const pitch = Math.sin(p * Math.PI * 2) * 0.16;
-      const radius = camera.aspect < 0.72 ? 7.65 : camera.aspect < 1 ? 8.15 : 8.15;
-      const targetX = logoRig.position.x;
-      const targetY = logoRig.position.y;
-      camera.position.x = targetX + Math.sin(orbit) * radius;
-      camera.position.y = targetY + pitch * 2.1;
-      camera.position.z = Math.cos(orbit) * radius;
-      camera.lookAt(targetX, targetY, 0);
+      // Fixed, level camera: the emblem turns on its own vertical axis.
+      camera.position.x = logoRig.position.x;
+      camera.position.y = logoRig.position.y;
+      camera.position.z = cameraDistance;
+      camera.lookAt(logoRig.position.x, logoRig.position.y, 0);
       renderer.render(scene, camera);
       if (visible && !document.hidden) raf = requestAnimationFrame(render);
     };

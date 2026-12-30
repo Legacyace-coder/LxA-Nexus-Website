@@ -75,6 +75,7 @@ if (root) {
 
     const logoRig = new THREE.Group();
     let logoBaseY = 0;
+    let cameraDistance = 8.2;
     scene.add(logoRig);
 
     // A soft, camera-facing shadow anchors the floating particle mark.
@@ -106,10 +107,8 @@ if (root) {
     let particleMaterial = null;
     let logoFrontMaterial = null;
 
-    // Use the official artwork twice: its alpha silhouette guides the particle
-    // positions, while the same original image becomes the crisp final logo.
-    // Layered, shallow gold planes give the artwork restrained 3D thickness
-    // without redrawing, approximating, or changing the logo itself.
+    // The official artwork supplies both the crisp logo surface and the exact
+    // alpha silhouette from which its matching particles are sampled.
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('assets/logo-full.webp', (texture) => {
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -277,11 +276,11 @@ if (root) {
       camera.aspect = width / height;
       const mobile = width < 760;
       camera.fov = mobile ? 36 : 31;
-      camera.position.z = mobile ? 8.1 : 8.2;
+      cameraDistance = isGlobalBackground ? (mobile ? 8.8 : 9.8) : (mobile ? 8.1 : 8.2);
+      camera.position.z = cameraDistance;
       logoRig.position.x = isGlobalBackground ? (mobile ? 0 : 2.15) : (mobile ? 0 : 1.45);
       logoRig.position.y = isGlobalBackground ? (mobile ? 0.35 : 0.05) : (mobile ? 1.18 : 0.05);
       logoBaseY = logoRig.position.y;
-      if (isGlobalBackground) camera.position.z = mobile ? 8.8 : 9.8;
       camera.updateProjectionMatrix();
     };
     handleResize = resize;
@@ -323,15 +322,14 @@ if (root) {
           current[i] = THREE.MathUtils.lerp(particleBasePositions[i], particleScatterPositions[i], scatterAmount);
         }
         particlePositionAttribute.needsUpdate = true;
-        // The exact logo fades away as it breaks apart, then returns as the
-        // particles settle. A few particles remain as a subtle surface sparkle.
+        // The source logo and its matching particles crossfade as one object.
         const formed = 1 - scatterAmount;
         if (logoFrontMaterial) logoFrontMaterial.opacity = formed;
         if (particleMaterial) particleMaterial.opacity = scatterAmount * 0.96;
         previousScatterAmount = scatterAmount;
       }
 
-      // Idle movement never stops. Scrolling adds a separate, scrubbed camera orbit.
+      // Idle movement is limited to a slow, upright turn around the vertical axis.
       if (!reducedMotion) {
         logoRig.rotation.y += elapsed * 0.22; // Upright rotation around the vertical axis.
         // Keep the emblem upright; rotate only around its vertical axis.
@@ -346,7 +344,7 @@ if (root) {
       // Fixed, level camera: the emblem turns on its own vertical axis.
       camera.position.x = logoRig.position.x;
       camera.position.y = logoRig.position.y;
-      camera.position.z = camera.aspect < 0.72 ? 8.8 : 8.2;
+      camera.position.z = cameraDistance;
       camera.lookAt(logoRig.position.x, logoRig.position.y, 0);
       renderer.render(scene, camera);
       if (visible && !document.hidden) raf = requestAnimationFrame(render);

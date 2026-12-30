@@ -63,7 +63,7 @@
 .project-detail-heading h1 {
     margin: 0 0 18px;
     max-width: 850px;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-size: clamp(2.7rem, 7vw, 5.7rem);
     line-height: 1.02;
     letter-spacing: -.055em;
@@ -137,7 +137,7 @@
 .project-content-main h2,
 .project-section-heading h2,
 .project-detail-bottom h2 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-size: clamp(1.8rem, 4vw, 2.8rem);
     line-height: 1.15;
     letter-spacing: -.035em;
@@ -159,7 +159,7 @@
 
 .project-content-aside strong {
     display: block;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-size: 1.3rem;
     margin-top: 14px;
 }
@@ -319,7 +319,7 @@
 }
 
 .project-card-visual span {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-size: 2rem;
     opacity: .5;
 }
@@ -913,7 +913,7 @@
 }
 
 .visora-visual-copy h2 {
-    font-family: Georgia, serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-weight: 400;
 }
 
@@ -1120,7 +1120,7 @@
 .project-image-story-heading h2 {
     margin: 0 0 12px;
     color: #f3eadb;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-display, 'Sora', sans-serif);
     font-size: clamp(30px, 4vw, 48px);
     font-weight: 400;
     line-height: 1.12;
@@ -1275,7 +1275,7 @@
 .project-detail-heading h1,
 .project-content-main h2,
 .project-section-heading h2,
-.project-detail-bottom h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+.project-detail-bottom h2 { font-family: var(--font-display, 'Sora', sans-serif); font-weight: 400; }
 .project-detail-page > .project-detail-hero .btn.secondary {
     background: #283136;
     border-color: rgba(235, 243, 240, .2);

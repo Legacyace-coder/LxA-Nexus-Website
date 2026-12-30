@@ -2196,3 +2196,70 @@ form.project-form[hidden] { display: none !important; }
 @media (max-width: 600px) {
   .modal-card .lxa-success-panel { min-height: 380px; }
 }
+
+
+/* Natural, restrained LxA form feedback */
+.form-status {
+  min-height: 1.2em;
+  margin-top: 10px;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+  text-align: left;
+}
+.form-status.error { color: var(--danger); }
+.form-status:empty { display: none; }
+
+.lxa-success-panel {
+  min-height: 0;
+  padding: clamp(28px, 4vw, 42px) 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.lxa-success-panel[hidden] { display: none !important; }
+.lxa-success-check {
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  margin-bottom: 4px;
+  color: var(--accent-2);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-2) 7%, transparent);
+}
+.lxa-success-check i { font-size: 1rem; }
+.lxa-success-eyebrow {
+  color: var(--accent-2);
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.lxa-success-panel h3 {
+  max-width: 440px; margin: 0;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  line-height: 1.2; letter-spacing: -.025em;
+}
+.lxa-success-panel > p {
+  max-width: 390px; margin: 0;
+  color: var(--text-dim); font-size: .9rem; line-height: 1.7;
+}
+.lxa-success-panel .success-actions { margin-top: 8px; gap: 10px; }
+.lxa-success-panel .success-actions .btn { min-height: 44px; }
+.lxa-success-panel.is-visible { animation: lxa-form-success-in .3s ease both; }
+.modal-card .lxa-success-panel { padding: 26px 4px 12px; }
+@media (max-width: 600px) {
+  .lxa-success-panel { padding: 26px 4px; gap: 11px; }
+  .lxa-success-panel .success-actions { width: 100%; flex-direction: column; }
+  .lxa-success-panel .success-actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxa-success-panel.is-visible { animation: none; }
+}

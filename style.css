@@ -1044,6 +1044,15 @@ header.scrolled {
 }
 
 .form-status.error { color: var(--danger); }
+/* Refined, accessible form submission feedback */
+.form-status { line-height: 1.5; overflow-wrap: anywhere; }
+.book-now-btn:disabled { cursor: wait; opacity: 0.82; transform: none; }
+.form-submit-spinner { width: 17px; height: 17px; display: inline-block; flex: 0 0 17px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: lxa-form-spin 0.7s linear infinite; }
+.book-now-btn.is-submitting { pointer-events: none; }
+.form-success.is-visible { animation: lxa-form-success-in 0.45s ease both; }
+@keyframes lxa-form-spin { 100% { transform: rotate(360deg); } }
+@keyframes lxa-form-success-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .form-submit-spinner { animation-duration: 1.8s; } .form-success.is-visible { animation: none; } }
 
 .form-actions {
   display: flex;

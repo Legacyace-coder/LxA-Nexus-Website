@@ -2328,3 +2328,184 @@ footer { border-top: 1px solid var(--line); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+
+/* LxA Nexus — softer, friendlier button language */
+.btn,
+.book-now-btn,
+.floating-book,
+.nav-cta-mobile,
+.nexus-world-link {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform .22s cubic-bezier(.2,.75,.25,1),
+    background-color .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease,
+    color .22s ease;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 13px 25px;
+  gap: 9px;
+  border-radius: 14px;
+  font-size: .91rem;
+  font-weight: 650;
+  letter-spacing: -.018em;
+  line-height: 1.1;
+}
+
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #171208;
+  background: linear-gradient(145deg, #e2c995 0%, #c5a36b 58%, #b58d50 100%);
+  border: 1px solid rgba(245, 225, 185, .62);
+  box-shadow:
+    0 5px 0 rgba(113, 82, 35, .22),
+    0 10px 24px rgba(197, 163, 107, .16),
+    inset 0 1px 0 rgba(255, 250, 235, .55);
+}
+
+.btn.primary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: 11px;
+  background: linear-gradient(115deg, rgba(255,255,255,.22), transparent 48%);
+  opacity: .75;
+  pointer-events: none;
+}
+
+.btn.primary:hover {
+  color: #171208;
+  background: linear-gradient(145deg, #f0dcb0 0%, #d4b77f 58%, #c49b5c 100%);
+  border-color: #ead4a8;
+  box-shadow:
+    0 7px 0 rgba(113, 82, 35, .18),
+    0 14px 30px rgba(197, 163, 107, .24),
+    inset 0 1px 0 rgba(255, 250, 235, .7);
+  transform: translateY(-2px);
+}
+
+.btn.secondary {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+.btn.secondary:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--line));
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  transform: translateY(-2px);
+}
+
+.btn:active,
+.book-now-btn:active,
+.floating-book:active,
+.nav-cta-mobile:active {
+  transform: translateY(1px) scale(.985);
+}
+
+.btn:focus-visible,
+.book-now-btn:focus-visible,
+.floating-book:focus-visible,
+.nexus-world-link:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 4px;
+}
+
+.nav-cta,
+.nav-cta-mobile {
+  border-radius: 12px;
+}
+
+.nav-cta { min-height: 43px; padding-inline: 18px; }
+.nav-cta-mobile { min-height: 50px; }
+
+.nexus-world-link {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 12px 17px;
+  border: 1px solid rgba(197, 163, 107, .4);
+  border-bottom: 1px solid rgba(197, 163, 107, .4);
+  border-radius: 13px;
+  background: rgba(197, 163, 107, .09);
+  color: #f3ead8;
+  font-size: 12px;
+  letter-spacing: .01em;
+}
+
+.nexus-world-link:hover {
+  gap: 17px;
+  border-color: rgba(225, 197, 142, .72);
+  background: rgba(197, 163, 107, .16);
+  color: #f7dfb1;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14);
+  transform: translateY(-2px);
+}
+
+.nexus-world-link span { font-size: 15px; }
+
+.home-intro-link,
+.detail-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent);
+  transition: gap .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.home-intro-link:hover,
+.detail-card-link:hover {
+  gap: 13px;
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  text-decoration: none;
+}
+
+.book-now-btn,
+.floating-book {
+  border-radius: 13px;
+  font-weight: 650;
+  box-shadow: 0 6px 18px rgba(0,0,0,.14);
+}
+
+.book-now-btn:hover,
+.floating-book:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.2);
+}
+
+@media (max-width: 760px) {
+  .btn {
+    min-height: 47px;
+    padding: 13px 20px;
+    border-radius: 13px;
+  }
+  .hero-buttons { gap: 12px; }
+  .hero-buttons .btn { flex: 1 1 150px; }
+  .nexus-world-link { min-height: 44px; padding: 11px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .book-now-btn,
+  .floating-book,
+  .nav-cta-mobile,
+  .nexus-world-link { transition: none; }
+}

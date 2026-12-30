@@ -129,7 +129,7 @@ if (root) {
       softenedCanvas.width = source.width;
       softenedCanvas.height = source.height;
       const softenedContext = softenedCanvas.getContext('2d');
-      softenedContext.filter = 'blur(1.8px)';
+      softenedContext.filter = 'blur(5px)';
       softenedContext.drawImage(source, 0, 0);
       softenedContext.filter = 'none';
       const softenedTexture = new THREE.CanvasTexture(softenedCanvas);
@@ -210,7 +210,7 @@ if (root) {
         metalness: 0.28,
         roughness: 0.3,
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.68,
         depthWrite: false,
         side: THREE.DoubleSide
       });
@@ -337,7 +337,7 @@ if (root) {
         particlePositionAttribute.needsUpdate = true;
         // The source logo and its matching particles crossfade as one object.
         const formed = 1 - scatterAmount;
-        if (logoFrontMaterial) logoFrontMaterial.opacity = formed * 0.82;
+        if (logoFrontMaterial) logoFrontMaterial.opacity = formed * 0.68;
         if (particleMaterial) particleMaterial.opacity = scatterAmount * 0.96;
         previousScatterAmount = scatterAmount;
       }

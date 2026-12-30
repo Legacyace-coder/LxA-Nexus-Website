@@ -203,6 +203,8 @@ function initProjectForm(formEl) {
     if (successEl) {
       formEl.hidden = true;
       successEl.hidden = false;
+      successEl.classList.remove('is-visible');
+      requestAnimationFrame(() => successEl.classList.add('is-visible'));
     } else if (statusEl) {
       statusEl.classList.remove('error');
       statusEl.textContent = "Thanks â€” we'll get back to you within 24 hours to talk more.";
@@ -315,7 +317,10 @@ function initProjectForm(formEl) {
         message: body
       })
     })
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error('The form service returned an unsuccessful response.');
+        return res.json();
+      })
       .then(data => {
         if (data && data.success === true) {
           showSuccess();

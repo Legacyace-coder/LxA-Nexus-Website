@@ -105,6 +105,13 @@ if (root) {
     let particleBasePositions = null;
     let particleScatterPositions = null;
     let particleMaterial = null;
+    let particleColorAttribute = null;
+    const particleGoldFlags = [];
+    const particleBrightness = [];
+    let starsColorAttribute = null;
+    let starsMaterial = null;
+    let dustMaterial = null;
+    let themeObserver = null;
 
     // The official artwork supplies both the crisp logo surface and the exact
     // alpha silhouette from which its matching particles are sampled.
@@ -143,11 +150,10 @@ if (root) {
           positions.push(px, py, 0);
 
           const gold = Math.random() > 0.42;
-          const tint = gold
-            ? new THREE.Color(0xc9a35f)
-            : new THREE.Color(0xf0e9d9);
           const brightness = 0.68 + luminance * 0.34;
-          colors.push(tint.r * brightness, tint.g * brightness, tint.b * brightness);
+          particleGoldFlags.push(gold ? 1 : 0);
+          particleBrightness.push(brightness);
+          colors.push(0, 0, 0);
         }
       }
 
@@ -159,6 +165,7 @@ if (root) {
       particleGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 5.5);
 
       particlePositionAttribute = particleGeometry.getAttribute('position');
+      particleColorAttribute = particleGeometry.getAttribute('color');
       particleBasePositions = particlePositionAttribute.array.slice();
       particleScatterPositions = new Float32Array(particleBasePositions.length);
       for (let i = 0; i < particleBasePositions.length; i += 3) {
@@ -208,17 +215,16 @@ if (root) {
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-    const stars = new THREE.Points(
-      starGeometry,
-      new THREE.PointsMaterial({
-        size: 0.026,
-        sizeAttenuation: true,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.72,
-        depthWrite: false
-      })
-    );
+    starsColorAttribute = starGeometry.getAttribute('color');
+    starsMaterial = new THREE.PointsMaterial({
+      size: 0.026,
+      sizeAttenuation: true,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false
+    });
+    const stars = new THREE.Points(starGeometry, starsMaterial);
     scene.add(stars);
 
     // A smaller, softer layer adds depth behind the brighter star points.
@@ -231,17 +237,53 @@ if (root) {
     }
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dust = new THREE.Points(
-      dustGeometry,
-      new THREE.PointsMaterial({
-        color: 0xc4a16a,
-        size: 0.012,
-        transparent: true,
-        opacity: 0.22,
-        depthWrite: false
-      })
-    );
+    dustMaterial = new THREE.PointsMaterial({
+      color: 0xc4a16a,
+      size: 0.012,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false
+    });
+    const dust = new THREE.Points(dustGeometry, dustMaterial);
     scene.add(dust);
+
+    // Keep the shared particle field legible against both brand themes.
+    const applyTheme = () => {
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      if (particleColorAttribute) {
+        for (let i = 0; i < particleGoldFlags.length; i++) {
+          const tint = new THREE.Color(light
+            ? (particleGoldFlags[i] ? 0x79501d : 0x987447)
+            : (particleGoldFlags[i] ? 0xc9a35f : 0xf0e9d9));
+          const brightness = particleBrightness[i] * (light ? 1.12 : 1);
+          particleColorAttribute.setXYZ(i, tint.r * brightness, tint.g * brightness, tint.b * brightness);
+        }
+        particleColorAttribute.needsUpdate = true;
+      }
+      if (particleMaterial) {
+        particleMaterial.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+        particleMaterial.opacity = light ? 1 : 0.92;
+        particleMaterial.needsUpdate = true;
+      }
+      if (starsColorAttribute) {
+        for (let i = 0; i < starCount; i++) {
+          const tint = light
+            ? (i % 4 === 0 ? new THREE.Color(0x92703f) : new THREE.Color(0x9a8a70))
+            : (i % 4 === 0 ? new THREE.Color(0xd8b777) : new THREE.Color(0xe8e4da));
+          starsColorAttribute.setXYZ(i, tint.r, tint.g, tint.b);
+        }
+        starsColorAttribute.needsUpdate = true;
+      }
+      if (starsMaterial) starsMaterial.opacity = light ? 0.62 : 0.72;
+      if (dustMaterial) {
+        dustMaterial.color.setHex(light ? 0x9a7848 : 0xc4a16a);
+        dustMaterial.opacity = light ? 0.32 : 0.22;
+      }
+      if (logoShadow) logoShadow.material.opacity = light ? 0.2 : 0.72;
+    };
+    applyTheme();
+    themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     const resize = () => {
       const width = Math.max(1, canvas.clientWidth || innerWidth);

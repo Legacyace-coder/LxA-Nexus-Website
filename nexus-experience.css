@@ -650,3 +650,39 @@ body.nexus-has-global-scene > .floating-actions {
 @media (prefers-reduced-motion: reduce) {
   .nexus-global-experience { opacity: .18; }
 }
+
+
+/* Viewport-locked stage and scroll-changing hero chapter copy. */
+.nexus-experience { min-height: 100svh; }
+.nexus-stage {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+}
+.nexus-sequence-canvas {
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+}
+.nexus-hero-copy {
+  transition: opacity .22s ease, transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.nexus-hero-copy.is-changing {
+  opacity: 0;
+  transform: translate3d(0, calc(-43% + 12px), 0);
+}
+@media (max-width: 760px) {
+  .nexus-stage {
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+  }
+  .nexus-hero-copy.is-changing {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+@media (max-width: 390px) {
+  .nexus-stage { min-height: 0; }
+}
